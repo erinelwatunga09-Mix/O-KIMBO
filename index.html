@@ -90,6 +90,7 @@ nav a.cta[aria-current="page"]{background:var(--deep);color:#fff}
 /* Hero */
 .hero{position:relative;overflow:hidden;color:#fff;background:var(--deep)}
 .hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+@media (max-width:560px){.hero>img[data-src-img="inicio"]{object-position:75% 50%!important}}
 .scene>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
 .card:hover .scene>img,.gallery .scene:hover>img{transform:scale(1.05)}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,53,40,.72) 0%,rgba(7,53,40,.3) 55%,rgba(7,53,40,.08) 100%),linear-gradient(180deg,rgba(7,53,40,.25) 0%,rgba(7,53,40,0) 40%,rgba(7,53,40,.4) 100%)}
@@ -130,6 +131,17 @@ section.block{padding-top:4.5rem;padding-bottom:4.5rem}
 .gallery .scene{border-radius:16px;aspect-ratio:4/3}
 .gallery .wide{grid-column:span 2}
 @media (max-width:560px){.gallery .wide{grid-column:auto}}
+.res-panel{max-width:760px}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media (max-width:560px){.res-grid{grid-template-columns:1fr}}
+.res-consent{display:flex;gap:.7rem;align-items:flex-start;font-weight:400;font-size:.9rem;color:var(--muted)}
+.res-consent input{width:auto;margin-top:.2rem;flex:none}
+.res-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.res-note{font-size:.85rem;color:var(--muted);margin:.2rem 0 0}
+.gal-nav{display:flex;gap:.6rem;flex-wrap:wrap;margin:0 0 2rem}
+.gal-area{scroll-margin-top:6rem;margin-bottom:2.8rem}
+.gal-area h3{font-family:var(--display);font-size:1.7rem;color:var(--deep);margin:0 0 1rem;display:flex;align-items:baseline;gap:.7rem;border-bottom:1px solid rgba(7,53,40,.14);padding-bottom:.6rem}
+.gal-area h3 small{font-family:inherit;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-d);font-weight:500}
 .note{margin-top:1.2rem;font-size:.88rem;color:var(--muted);border:1px dashed var(--line);padding:.7rem 1rem;border-radius:12px;background:var(--paper)}
 
 /* Serviços */
@@ -276,6 +288,7 @@ footer small{display:block;opacity:.75;margin-top:.3rem}
         <li><a href="#inicio" data-nav="inicio">Início</a></li>
         <li><a href="#servicos" data-nav="servicos">Serviços</a></li>
         <li><a href="#galeria" data-nav="galeria">Galeria</a></li>
+        <li><a href="#reservas" data-nav="reservas">Reservar</a></li>
         <li><a href="#contactos" data-nav="contactos">Contactos</a></li>
         <li><a href="#entrar" data-nav="entrar" class="cta">Área de clientes</a></li>
       </ul>
@@ -287,7 +300,7 @@ footer small{display:block;opacity:.75;margin-top:.3rem}
 <!-- INÍCIO -->
 <div class="view" data-view="inicio">
   <section class="hero">
-    <img data-src-img="piscina-2" alt="Piscina de águas turquesa com bar de palha e espreguiçadeiras" fetchpriority="high">
+    <img data-src-img="inicio" alt="Piscina do KIMBO com relvado, esplanada e mural do golfinho" fetchpriority="high" style="object-position:50% 60%">
     <div class="wrap">
       <span class="pin rise"><svg width="14" height="14"><use href="#pin"/></svg> Bié, Angola</span>
       <h1 class="rise d1">KIMBO – Onde os melhores <em>momentos</em> acontecem</h1>
@@ -312,14 +325,14 @@ footer small{display:block;opacity:.75;margin-top:.3rem}
   </div>
 
   <div class="wrap svc" id="piscina" data-panel="piscina">
-    <div class="scene sc-pool"><img data-src-img="piscina-2" alt="Piscina com espreguiçadeiras e bar de palha" loading="lazy"></div>
+    <div class="scene sc-pool"><img data-src-img="piscina-3" alt="Piscina com relvado, espreguiçadeiras e bar" loading="lazy"></div>
     <div class="txt">
       <span class="eyebrow">Lazer</span><h2>Piscina</h2>
       <p class="lead">Um ambiente de lazer com água limpa, zona de sombra e espreguiçadeiras. Ideal para famílias, grupos de amigos e dias de calor.</p>
       <span class="hours">Horário (exemplo): terça a domingo, 09:00 – 19:00</span>
       <ul class="prices" data-group="piscina"></ul>
       <ul class="facts"><li>Crianças sempre acompanhadas por um adulto.</li><li>Duche obrigatório antes de entrar na água.</li><li>Não é permitido vidro na zona da piscina.</li></ul>
-        <a class="btn btn-dark btn-sm" href="#servico-piscina" style="width:fit-content">Ver página completa</a>
+        <span style="display:flex;gap:.6rem;flex-wrap:wrap"><a class="btn btn-gold btn-sm" href="#reservas" data-res="piscina" style="width:fit-content">Fazer reserva</a><a class="btn btn-dark btn-sm" href="#servico-piscina" style="width:fit-content">Ver página completa</a></span>
     </div>
   </div>
 
@@ -331,19 +344,19 @@ footer small{display:block;opacity:.75;margin-top:.3rem}
       <span class="hours">Horário (exemplo): todos os dias, 11:00 – 00:00</span>
       <ul class="prices" data-group="bar"></ul>
       <ul class="facts"><li>Cerveja, vinho, refrigerantes, sumos naturais e cocktails.</li><li>Petiscos, grelhados e prato do dia.</li><li>Música ao vivo em datas especiais.</li></ul>
-        <a class="btn btn-dark btn-sm" href="#servico-bar" style="width:fit-content">Ver página completa</a>
+        <span style="display:flex;gap:.6rem;flex-wrap:wrap"><a class="btn btn-gold btn-sm" href="#reservas" data-res="bar" style="width:fit-content">Fazer reserva</a><a class="btn btn-dark btn-sm" href="#servico-bar" style="width:fit-content">Ver página completa</a></span>
     </div>
   </div></div>
 
   <div class="wrap svc" id="salao" data-panel="salao">
-    <div class="scene sc-hall"><img data-src-img="salao-2" alt="Mesa de casamento decorada no salão de festas" style="object-position:50% 55%" loading="lazy"></div>
+    <div class="scene sc-hall"><img data-src-img="salao-4" alt="Mesa de honra com flores e cadeiras douradas" style="object-position:50% 55%" loading="lazy"></div>
     <div class="txt">
       <span class="eyebrow">Celebrações</span><h2>Salão de festas</h2>
       <p class="lead">Espaço amplo e elegante para aniversários, casamentos, festas privadas e eventos especiais, com apoio na organização.</p>
       <span class="hours">Disponível sob reserva, com marcação antecipada</span>
       <ul class="prices" data-group="salao"></ul>
       <ul class="facts"><li>Aniversários, casamentos e festas privadas.</li><li>Mesas, cadeiras e som disponíveis (confirmar no pedido).</li><li>Possibilidade de usar a piscina e o bar no mesmo evento.</li></ul>
-        <a class="btn btn-dark btn-sm" href="#servico-salao" style="width:fit-content">Ver página completa</a>
+        <span style="display:flex;gap:.6rem;flex-wrap:wrap"><a class="btn btn-gold btn-sm" href="#reservas" data-res="salao" style="width:fit-content">Fazer reserva</a><a class="btn btn-dark btn-sm" href="#servico-salao" style="width:fit-content">Ver página completa</a></span>
     </div>
   </div>
 </div>
@@ -351,7 +364,7 @@ footer small{display:block;opacity:.75;margin-top:.3rem}
 <!-- SERVIÇO: Piscina -->
 <div class="view" data-view="servico-piscina" hidden>
   <section class="hero sv-hero">
-    <img data-src-img="piscina-2" alt="Piscina com espreguiçadeiras e bar de palha">
+    <img data-src-img="piscina-3" alt="Piscina com relvado, espreguiçadeiras e bar">
     <div class="wrap">
       <a class="btn btn-ghost btn-sm" href="#inicio" style="margin-bottom:1.6rem">← Voltar à página inicial</a><br>
       <span class="eyebrow" style="color:#F1D48A">Lazer</span>
@@ -369,11 +382,11 @@ footer small{display:block;opacity:.75;margin-top:.3rem}
     <aside class="sv-side">
       <span class="hours">Horário (exemplo): terça a domingo, 09:00 – 19:00</span>
       <ul class="prices" data-group="piscina"></ul>
-      <div class="sv-actions"><span class="wa-slot" data-msg="Olá! Gostaria de mais informações sobre a Piscina do KIMBO."></span></div>
+      <div class="sv-actions"><a class="btn btn-gold" href="#reservas" data-res="piscina">Fazer reserva</a><span class="wa-slot" data-msg="Olá! Gostaria de mais informações sobre a Piscina do KIMBO."></span></div>
     </aside>
   </div>
   <div class="wrap" style="padding-bottom:3rem">
-    <div class="gallery"><figure class="scene sc-pool" style="margin:0"><img data-src-img="piscina-2" alt="Piscina com espreguiçadeiras e bar de palha" loading="lazy"><span class="tag">Piscina com bar</span></figure><figure class="scene sc-pool" style="margin:0"><img data-src-img="piscina-1" alt="Piscina com bar e zona de estar ao entardecer" loading="lazy"><span class="tag">Piscina ao pôr do sol</span></figure></div>
+    <div class="gallery"><figure class="scene sc-pool" style="margin:0"><img data-src-img="piscina-3" alt="Piscina com relvado, espreguiçadeiras e bar" loading="lazy"><span class="tag">Piscina e espreguiçadeiras</span></figure><figure class="scene sc-pool" style="margin:0"><img data-src-img="piscina-4" alt="Piscina com mural do KIMBO ao fundo" loading="lazy"><span class="tag">Piscina e mural do KIMBO</span></figure><figure class="scene sc-pool" style="margin:0"><img data-src-img="piscina-5" alt="Piscina com o salão de palha ao fundo" loading="lazy"><span class="tag">Piscina e salão de palha</span></figure></div>
     <div class="sv-more"><a class="btn btn-line" href="#inicio">← Voltar à página inicial</a><a class="btn btn-line" href="#servicos">Todos os serviços</a><a class="btn btn-line btn-sm" href="#servico-bar">Bar</a><a class="btn btn-line btn-sm" href="#servico-salao">Salão de festas</a></div>
   </div>
 </div>
@@ -399,7 +412,7 @@ footer small{display:block;opacity:.75;margin-top:.3rem}
     <aside class="sv-side">
       <span class="hours">Horário (exemplo): todos os dias, 11:00 – 00:00</span>
       <ul class="prices" data-group="bar"></ul>
-      <div class="sv-actions"><span class="wa-slot" data-msg="Olá! Gostaria de mais informações sobre o Bar do KIMBO."></span></div>
+      <div class="sv-actions"><a class="btn btn-gold" href="#reservas" data-res="bar">Fazer reserva</a><span class="wa-slot" data-msg="Olá! Gostaria de mais informações sobre o Bar do KIMBO."></span></div>
     </aside>
   </div>
   <div class="wrap" style="padding-bottom:3rem">
@@ -411,7 +424,7 @@ footer small{display:block;opacity:.75;margin-top:.3rem}
 <!-- SERVIÇO: Salão de festas -->
 <div class="view" data-view="servico-salao" hidden>
   <section class="hero sv-hero">
-    <img data-src-img="salao-1" alt="Salão de festas com lustres, mesas decoradas e flores">
+    <img data-src-img="salao-4" alt="Mesa de honra com flores e cadeiras douradas">
     <div class="wrap">
       <a class="btn btn-ghost btn-sm" href="#inicio" style="margin-bottom:1.6rem">← Voltar à página inicial</a><br>
       <span class="eyebrow" style="color:#F1D48A">Celebrações</span>
@@ -429,11 +442,11 @@ footer small{display:block;opacity:.75;margin-top:.3rem}
     <aside class="sv-side">
       <span class="hours">Disponível sob reserva, com marcação antecipada</span>
       <ul class="prices" data-group="salao"></ul>
-      <div class="sv-actions"><span class="wa-slot" data-msg="Olá! Gostaria de mais informações sobre o Salão de festas do KIMBO."></span></div>
+      <div class="sv-actions"><a class="btn btn-gold" href="#reservas" data-res="salao">Fazer reserva</a><span class="wa-slot" data-msg="Olá! Gostaria de mais informações sobre o Salão de festas do KIMBO."></span></div>
     </aside>
   </div>
   <div class="wrap" style="padding-bottom:3rem">
-    <div class="gallery"><figure class="scene sc-hall" style="margin:0"><img data-src-img="salao-1" alt="Salão de festas com lustres, mesas decoradas e flores" loading="lazy"><span class="tag">Salão de festas</span></figure><figure class="scene sc-hall" style="margin:0"><img data-src-img="salao-2" alt="Mesa de casamento decorada no salão de festas" loading="lazy"><span class="tag">Mesas para casamentos</span></figure></div>
+    <div class="gallery"><figure class="scene sc-hall" style="margin:0"><img data-src-img="salao-3" alt="Salão de festas decorado com mesas azuis e cadeiras" loading="lazy"><span class="tag">Salão de festas</span></figure><figure class="scene sc-hall" style="margin:0"><img data-src-img="salao-4" alt="Mesa de honra com flores e cadeiras douradas" loading="lazy"><span class="tag">Mesa de honra</span></figure><figure class="scene sc-hall" style="margin:0"><img data-src-img="salao-5" alt="Bolo de casamento sobre mesa dourada" style="object-position:50% 30%" loading="lazy"><span class="tag">Bolo de casamento</span></figure><figure class="scene sc-hall" style="margin:0"><img data-src-img="salao-6" alt="Mesa de vidro com cadeiras douradas junto à piscina" loading="lazy"><span class="tag">Mesas junto à piscina</span></figure></div>
     <div class="sv-more"><a class="btn btn-line" href="#inicio">← Voltar à página inicial</a><a class="btn btn-line" href="#servicos">Todos os serviços</a><a class="btn btn-line btn-sm" href="#servico-piscina">Piscina</a><a class="btn btn-line btn-sm" href="#servico-bar">Bar</a></div>
   </div>
 </div>
@@ -442,7 +455,7 @@ footer small{display:block;opacity:.75;margin-top:.3rem}
 <div class="view" data-view="galeria" hidden>
   <div class="wrap block">
     <div class="head"><span class="eyebrow">Galeria</span><h1 style="font-size:clamp(2.4rem,6vw,4rem)">O ambiente KIMBO</h1></div>
-    <div class="gallery" id="gal-full"></div>
+    <div id="gal-full"></div>
     <p class="note">Piscina, bar e salão de festas com fotografias reais.</p>
   </div>
 </div>
@@ -452,6 +465,29 @@ footer small{display:block;opacity:.75;margin-top:.3rem}
   <div class="wrap block">
     <div class="head"><span class="eyebrow">Contactos</span><h1 style="font-size:clamp(2.4rem,6vw,4rem)">Fale connosco</h1></div>
     <div class="contact" id="contact-full"></div>
+  </div>
+</div>
+
+<!-- RESERVAS -->
+<div class="view" data-view="reservas" hidden>
+  <div class="wrap block">
+    <div class="head"><span class="eyebrow">Reservas</span><h1 style="font-size:clamp(2.4rem,6vw,4rem)">Pedir reserva</h1><p class="lead">Preencha o pedido e entramos em contacto para confirmar. Neste passo não é cobrado nada.</p></div>
+    <div class="panel res-panel">
+      <form class="form" id="f-res" novalidate>
+        <div class="res-grid">
+          <label for="r-nome">Nome<input id="r-nome" autocomplete="name" maxlength="120" placeholder="O seu nome" required></label>
+          <label for="r-tel">Telefone / WhatsApp<input id="r-tel" type="tel" autocomplete="tel" maxlength="25" placeholder="+244 ..." required></label>
+          <label for="r-serv">Serviço<select id="r-serv"><option value="piscina">Piscina</option><option value="bar">Bar</option><option value="salao">Salão de festas</option></select></label>
+          <label for="r-data">Data pretendida<input id="r-data" type="date" required></label>
+        </div>
+        <label for="r-msg">Mensagem (opcional)<textarea id="r-msg" rows="4" maxlength="1000" placeholder="Ex.: número de pessoas, tipo de evento, horário..."></textarea></label>
+        <div class="res-hp" aria-hidden="true"><label for="r-web">Não preencha este campo<input id="r-web" tabindex="-1" autocomplete="off"></label></div>
+        <label class="res-consent" for="r-ok"><input type="checkbox" id="r-ok"><span>Autorizo o KIMBO a usar o meu nome e contacto apenas para responder a este pedido de reserva. Para eliminar os meus dados, basta pedir pelo telefone ou WhatsApp.</span></label>
+        <div class="msg" id="r-out" role="status" hidden></div>
+        <button class="btn btn-gold" type="submit" id="r-send">Enviar pedido de reserva</button>
+        <p class="res-note">Recolhemos só o necessário para tratar da reserva. Os pedidos não são públicos e só o proprietário os vê.</p>
+      </form>
+    </div>
   </div>
 </div>
 
@@ -570,7 +606,7 @@ try {
   console.error('Erro ao iniciar Supabase:', e);
 }
 
-var IMG={"bar-1":"img/bar-1.jpg","bar-2":"img/bar-2.jpg","piscina-1":"img/piscina-1.jpg","piscina-2":"img/piscina-2.jpg","salao-1":"img/salao-1.jpg","salao-2":"img/salao-2.jpg","bar-3":"img/bar-3.jpg","bar-4":"img/bar-4.jpg","bar-5":"img/bar-5.jpg","logo":"img/logo.png"};
+var IMG={"inicio":"img/inicio.jpg","salao-6":"img/salao-6.jpg","salao-3":"img/salao-3.jpg","salao-4":"img/salao-4.jpg","salao-5":"img/salao-5.jpg","piscina-3":"img/piscina-3.jpg","piscina-4":"img/piscina-4.jpg","piscina-5":"img/piscina-5.jpg","bar-1":"img/bar-1.jpg","bar-2":"img/bar-2.jpg","piscina-1":"img/piscina-1.jpg","piscina-2":"img/piscina-2.jpg","salao-1":"img/salao-1.jpg","salao-2":"img/salao-2.jpg","bar-3":"img/bar-3.jpg","bar-4":"img/bar-4.jpg","bar-5":"img/bar-5.jpg","logo":"img/logo.png"};
 var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.imgs")||"{}");for(var k in o)if(ORIG[k])IMG[k]=o[k]}catch(e){}
 [].forEach.call(document.querySelectorAll("img[data-src-img]"),function(i){i.src=IMG[i.getAttribute("data-src-img")]});
 (function(){
@@ -596,22 +632,38 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
 
   /* Galeria */
   var tiles=[
-    {c:'sc-sunset',t:'Piscina ao pôr do sol',img:IMG['piscina-1'],k:'piscina-1',w:1},
-    {c:'sc-bar',t:'Cocktails da casa',img:IMG['bar-2'],k:'bar-2',pos:'50% 45%'},
-    {c:'sc-hall',t:'Salão de festas',img:IMG['salao-1'],k:'salao-1',pos:'50% 35%'},
-    {c:'sc-deck',t:'Mesas para casamentos',img:IMG['salao-2'],k:'salao-2',pos:'50% 60%'},
-    {c:'sc-night',t:'Bebidas geladas',img:IMG['bar-1'],k:'bar-1',pos:'50% 35%'},
-    {c:'sc-bar',t:'Milkshake de chocolate',img:IMG['bar-3'],k:'bar-3',fit:1,bg:'#fff'},
-    {c:'sc-bar',t:'Sumo de ananás',img:IMG['bar-4'],k:'bar-4',fit:1,bg:'#fff'},
-    {c:'sc-bar',t:'Sumo de laranja',img:IMG['bar-5'],k:'bar-5',fit:1,bg:'#10191c'},
-    {c:'sc-pool',t:'Piscina com bar',img:IMG['piscina-2'],k:'piscina-2',w:1}
+    {c:'sc-sunset',t:'Piscina e espreguiçadeiras',img:IMG['piscina-3'],k:'piscina-3',a:'piscina'},
+    {c:'sc-bar',t:'Cocktails da casa',img:IMG['bar-2'],k:'bar-2',a:'bar',pos:'50% 45%'},
+    {c:'sc-hall',t:'Salão de festas',img:IMG['salao-3'],k:'salao-3',a:'salao',pos:'50% 50%'},
+    {c:'sc-deck',t:'Mesa de honra',img:IMG['salao-4'],k:'salao-4',a:'salao',pos:'50% 50%'},
+    {c:'sc-hall',t:'Bolo de casamento',img:IMG['salao-5'],k:'salao-5',a:'salao',pos:'50% 30%'},
+    {c:'sc-hall',t:'Mesas junto à piscina',img:IMG['salao-6'],k:'salao-6',a:'salao',pos:'50% 50%'},
+    {c:'sc-night',t:'Bebidas geladas',img:IMG['bar-1'],k:'bar-1',a:'bar',pos:'50% 35%'},
+    {c:'sc-bar',t:'Milkshake de chocolate',img:IMG['bar-3'],k:'bar-3',a:'bar',fit:1,bg:'#fff'},
+    {c:'sc-bar',t:'Sumo de ananás',img:IMG['bar-4'],k:'bar-4',a:'bar',fit:1,bg:'#fff'},
+    {c:'sc-bar',t:'Sumo de laranja',img:IMG['bar-5'],k:'bar-5',a:'bar',fit:1,bg:'#10191c'},
+    {c:'sc-pool',t:'Piscina e mural do KIMBO',img:IMG['piscina-4'],k:'piscina-4',a:'piscina'},
+    {c:'sc-pool',t:'Piscina e salão de palha',img:IMG['piscina-5'],k:'piscina-5',a:'piscina'}
   ];
   function attr(s){return esc(s).replace(/"/g,'&quot;')}
   function art(t){return t.img?'<img src="'+t.img+'" alt="'+attr(t.t)+'"'+((t.pos||t.fit)?' style="'+(t.pos?'object-position:'+t.pos+';':'')+(t.fit?'object-fit:contain':'')+'"':'')+' loading="lazy">':'<svg class="fig">'+t.f+'</svg>'}
   var extras=store.get('extras',[]);
   function toTile(e){return {c:'sc-deck',t:e.t,img:e.src}}
   function galleryHTML(list){return list.map(function(t){return '<figure class="scene '+t.c+(t.w?' wide':'')+'" style="margin:0'+(t.bg?';background:'+t.bg:'')+'">'+art(t)+'<span class="tag">'+esc(t.t)+'</span></figure>'}).join('')}
-  function renderGallery(){$('#gal-full').innerHTML=galleryHTML(tiles.concat(extras.map(toTile)))}
+  var AREAS=[['piscina','Piscina'],['bar','Bar'],['salao','Salão de festas']];
+  function renderGallery(){
+    var all=tiles.concat(extras.map(toTile)),h='',nav='';
+    var secs=AREAS.map(function(a){return {id:a[0],nome:a[1],l:all.filter(function(t){return t.a===a[0]})}});
+    var outras=all.filter(function(t){return !t.a});
+    if(outras.length)secs.push({id:'outras',nome:'Outras fotografias',l:outras});
+    secs.forEach(function(x){
+      if(!x.l.length)return;
+      nav+='<button type="button" class="btn btn-line btn-sm" data-gal-go="'+x.id+'">'+esc(x.nome)+'</button>';
+      h+='<section class="gal-area" id="gal-'+x.id+'"><h3>'+esc(x.nome)+' <small>'+x.l.length+(x.l.length===1?' foto':' fotos')+'</small></h3><div class="gallery">'+galleryHTML(x.l)+'</div></section>';
+    });
+    $('#gal-full').innerHTML='<div class="gal-nav" role="navigation" aria-label="Áreas da galeria">'+nav+'</div>'+h;
+  }
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-gal-go]');if(!b)return;var t=document.getElementById('gal-'+b.getAttribute('data-gal-go'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
   function saveExtras(list){extras=list;mem.extras=list;try{localStorage.setItem('kimbo.extras',JSON.stringify(list));return true}catch(e){return false}}
   function shrink(file,mx,q){return new Promise(function(res){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,(mx||1200)/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);try{res(c.toDataURL('image/jpeg',q||0.8))}catch(e){res(null)}};im.onerror=function(){res(null)};im.src=r.result};r.onerror=function(){res(null)};r.readAsDataURL(file)})}
   renderGallery();
@@ -626,7 +678,7 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
 
   /* Contactos */
   function row(ic,l,v){return '<div><span class="ico"><svg><use href="#'+ic+'"/></svg></span><p><small>'+l+'</small>'+(v?esc(v):'<span class="ph">A inserir</span>')+'</p></div>'}
-  function waLink(m){var d=(info.wa||'').replace(/\D/g,'');if(!d)return '';if(d.length===9)d='244'+d;return '<a class="btn btn-gold" href="https://wa.me/'+d+'?text='+encodeURIComponent(m)+'" target="_blank" rel="noopener">Falar no WhatsApp</a>'}
+  function waLink(m,l){var d=(info.wa||'').replace(/\D/g,'');if(!d)return '';if(d.length===9)d='244'+d;return '<a class="btn btn-gold" href="https://wa.me/'+d+'?text='+encodeURIComponent(m)+'" target="_blank" rel="noopener">'+(l||'Falar no WhatsApp')+'</a>'}
   function waBtn(){var d=(info.wa||'').replace(/\D/g,'');if(!d)return '';if(d.length===9)d='244'+d;return '<a class="btn btn-gold" style="margin-top:1.4rem" href="https://wa.me/'+d+'" target="_blank" rel="noopener">Falar no WhatsApp</a>'}
   function contactHTML(withForm){
     var a='<div class="panel"><h3>Onde estamos</h3><div class="rows">'+row('pin','Localização','Bié, Angola')+row('phone','Telefone',info.tel)+row('chat','WhatsApp',info.wa)+row('share','Redes sociais',[info.ig,info.fb].filter(Boolean).join(' · '))+'</div>'+waBtn()+'</div>';
@@ -969,12 +1021,56 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
   }
 
   /* Rotas */
-  var views=['acesso','inicio','servico-piscina','servico-bar','servico-salao','servicos','galeria','contactos','entrar','admin'];
+  var views=['acesso','inicio','servico-piscina','servico-bar','servico-salao','servicos','galeria','reservas','contactos','entrar','admin'];
   var firstLoad=true;
+  /* RESERVAS: formulário público. Só INSERE; quem lê é o administrador (RLS). */
+  var RES_COLS={name:'name',phone:'phone',service:'service',date:'event_date',message:'message'};
+  var RES_SERV={piscina:'Piscina',bar:'Bar',salao:'Salão de festas'};
+  var RES_EMAIL=''; /* e-mail público da empresa, ex.: 'geral@exemplo.com'. Se preencher, aparece o botão "Enviar por e-mail" depois da reserva. */
+  var resPre='',resT0=0,resBusy=false,resLast=0;
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-res]');if(a)resPre=a.getAttribute('data-res')});
+  function prepRes(){
+    var d=$('#r-data');if(!d)return;
+    var t=new Date();d.min=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+    if(resPre&&RES_SERV[resPre])$('#r-serv').value=resPre;
+    resPre='';resT0=Date.now();$('#r-out').hidden=true;
+  }
+  var frRes=$('#f-res');
+  if(frRes)frRes.addEventListener('submit',async function(e){
+    e.preventDefault();if(resBusy)return;
+    var out=$('#r-out'),btn=$('#r-send');
+    function say(t,err,html){out.className='msg'+(err?' err':'');if(html)out.innerHTML=t;else out.textContent=t;out.hidden=false}
+    if($('#r-web').value){say('Pedido enviado. Obrigado!');frRes.reset();return}
+    var nome=$('#r-nome').value.trim(),tel=$('#r-tel').value.trim(),serv=$('#r-serv').value,data=$('#r-data').value,msg=$('#r-msg').value.trim();
+    if(nome.length<2||nome.length>120){say('Indique o seu nome.',1);return}
+    if(!/^[+\d][\d\s().-]{6,24}$/.test(tel)){say('Indique um telefone válido, por exemplo +244 900 000 000.',1);return}
+    if(!RES_SERV[serv]){say('Escolha o serviço.',1);return}
+    if(!data||data<$('#r-data').min){say('Escolha uma data a partir de hoje.',1);return}
+    if(msg.length>1000){say('A mensagem é demasiado longa.',1);return}
+    if(!$('#r-ok').checked){say('Para enviar, aceite a utilização dos seus dados para esta reserva.',1);return}
+    if(Date.now()-resT0<3000){say('Aguarde um instante e volte a enviar.',1);return}
+    if(Date.now()-resLast<60000){say('Já enviou um pedido há pouco. Aguarde um minuto para enviar outro.',1);return}
+    var resumo='Olá! Gostaria de reservar: '+RES_SERV[serv]+', para '+data.split('-').reverse().join('/')+'. Nome: '+nome+'. Telefone: '+tel+'.'+(msg?' '+msg:'');
+    resBusy=true;btn.disabled=true;btn.textContent='A enviar...';
+    try{
+      if(!supabaseClient)throw new Error('sem ligação');
+      var row={};row[RES_COLS.name]=nome;row[RES_COLS.phone]=tel;row[RES_COLS.service]=serv;row[RES_COLS.date]=data;if(msg)row[RES_COLS.message]=msg;
+      var r=await supabaseClient.from('reservations').insert(row);
+      if(r.error)throw r.error;
+      resLast=Date.now();frRes.reset();
+      var mail=RES_EMAIL?'<a class="btn btn-line" href="mailto:'+RES_EMAIL+'?subject='+encodeURIComponent('Pedido de reserva – '+RES_SERV[serv])+'&body='+encodeURIComponent(resumo)+'">Enviar por e-mail</a>':'';
+      say('<b>Pedido registado!</b> Entraremos em contacto em breve para confirmar a reserva.<br><span style="display:inline-flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem">'+waLink(resumo,'Avisar o KIMBO pelo WhatsApp')+mail+'</span><br><small>Toque no botão para o KIMBO receber já o seu pedido no WhatsApp.</small>',0,true);
+    }catch(err){
+      console.error('Reserva:',err);
+      say('Não foi possível registar o pedido agora. Pode enviá-lo pelo WhatsApp, com os mesmos dados:<br><span style="display:inline-block;margin-top:.6rem">'+waLink(resumo)+'</span>',1,true);
+    }finally{resBusy=false;btn.disabled=false;btn.textContent='Enviar pedido de reserva'}
+  });
+
   function route(){
     var h=location.hash.slice(1);if(!h)h=passwordRecoveryMode?'admin':'acesso';if(firstLoad){firstLoad=false;if(!(passwordRecoveryMode||/type=recovery/.test(location.hash))){h='acesso';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}if(views.indexOf(h)<0)h='inicio';document.body.classList.toggle('on-gate',h==='acesso');
     $$('.view').forEach(function(v){v.hidden=v.dataset.view!==h});
     $$('[data-nav]').forEach(function(a){if(a.dataset.nav===(h.indexOf('servico-')===0?'servicos':h))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+    if(h==='reservas')prepRes();
     if(h==='admin'){
       if(adminReady)renderAdmin();
       else checkAdminSession();
