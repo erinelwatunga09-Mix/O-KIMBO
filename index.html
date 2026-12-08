@@ -1074,14 +1074,14 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
   var firstLoad=true;
   /* RESERVAS: formulário público. Só INSERE; quem lê é o administrador (RLS). */
 var RES_COLS={
-  name:'nome_do_cliente',
-  email:'e-mail_do_cliente',
-  phone:'telefone_do_cliente',
-  service:'serviço',
-  date:'data_da_reserva',
-  time:'tempo_de_reserva',
-  guests:'convidados',
-  message:'mensagem'
+  name:'customer_name',
+  email:'customer_email',
+  phone:'customer_phone',
+  service:'service',
+  date:'reservation_date',
+  time:'reservation_time',
+  guests:'guests',
+  message:'message'
 };
   var RES_SERV={piscina:'Piscina',bar:'Bar',salao:'Salão de festas'};
   var RES_EMAIL=''; /* e-mail público da empresa, ex.: 'geral@exemplo.com'. Se preencher, aparece o botão "Enviar por e-mail" depois da reserva. */
