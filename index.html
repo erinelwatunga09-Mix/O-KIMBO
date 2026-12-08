@@ -1042,7 +1042,7 @@ function saveImgs(){
     $$('[data-swap]',app).forEach(function(i){i.addEventListener('change',function(){if(i.files[0])swapSite(i.getAttribute('data-swap'),i.files[0])})});
     $$('[data-swapx]',app).forEach(function(i){i.addEventListener('change',function(){if(i.files[0])swapExtra(i.getAttribute('data-swapx'),i.files[0])})});
     $$('[data-rst]',app).forEach(function(b){b.addEventListener('click',function(){resetSite(b.getAttribute('data-rst'))})});
-    $('#f
+$('#f-texts').addEventListener('submit',function(e){
 $('#f-texts').addEventListener('submit',function(e){e.preventDefault();var n={};textFields.forEach(function(f){var v=$('#tx-'+f.id).value.trim();if(v&&v!==f.def)n[f.id]=v;setText(f,v||f.def)});texts=n;store.set('texts',texts);scheduleCloudSave();toast('Textos atualizados no site.')});
 
     
