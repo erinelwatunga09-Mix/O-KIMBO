@@ -975,9 +975,12 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
         toast(ok?added.length+' fotografia(s) adicionada(s) à galeria.':'Adicionada, mas o navegador está cheio e não vai guardar ao fechar.');
       });
     });
-    $('#f-prices').addEventListener('submit',function(e){e.preventDefault();prices.forEach(function(p,i){var v=parseInt($('#pr'+i).value,10);if(!isNaN(v)&&v>=0)p.p=v});store.set('prices',prices);renderPrices();toast('Preços atualizados no site.')});
-    $('#f-info').addEventListener('submit',function(e){e.preventDefault();info={tel:$('#i-tel').value.trim(),wa:$('#i-wa').value.trim(),ig:$('#i-ig').value.trim(),fb:$('#i-fb').value.trim()};store.set('info',info);renderContacts();toast('Informações atualizadas no site.')});
-  }
+   
+$('#f-prices').addEventListener('submit',function(e){e.preventDefault();prices.forEach(function(p,i){var v=parseInt($('#pr'+i).value,10);if(!isNaN(v)&&v>=0)p.p=v});store.set('prices',prices);renderPrices();scheduleCloudSave();toast('Preços atualizados no site.')});
+
+   
+$('#f-info').addEventListener('submit',function(e){e.preventDefault();info={tel:$('#i-tel').value.trim(),wa:$('#i-wa').value.trim(),ig:$('#i-ig').value.trim(),fb:$('#i-fb').value.trim()};store.set('info',info);renderContacts();scheduleCloudSave();toast('Informações atualizadas no site.')});
+
 
   /* Edição: fotografias e textos */
   var imgs=store.get('imgs',{});
@@ -1327,7 +1330,8 @@ if(msg)row[RES_COLS.message]=msg;
   function floatAll(){$$('[data-view=inicio] .hero h1,[data-view=inicio] .hero .sub,[data-view=inicio] .head .eyebrow,[data-view=inicio] .head h2,[data-view=inicio] .head .lead,[data-view=inicio] .card h3,[data-view=inicio] .card .body p').forEach(floaty)}
   function svcTab(k){['piscina','bar','salao'].forEach(function(s){var pn=$('[data-panel="'+s+'"]'),t=$('#tab-'+s);if(pn)pn.hidden=s!==k;if(t){t.setAttribute('aria-selected',s===k?'true':'false');t.tabIndex=s===k?0:-1}})}
   (function(){var ks=['piscina','bar','salao'];$$('.tabs [data-tab]').forEach(function(b){b.addEventListener('click',function(){svcTab(b.dataset.tab)});b.addEventListener('keydown',function(e){var i=ks.indexOf(b.dataset.tab),n=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:-1;if(n<0||n>2)return;e.preventDefault();svcTab(ks[n]);$('#tab-'+ks[n]).focus()})});svcTab('piscina')})();
-  initTexts();floatAll();renderSvp();renderPrices();renderContacts();route();
+startCloudContent();
+initTexts();floatAll();renderSvp();renderPrices();renderContacts();route();
 })();
 </script>
 
