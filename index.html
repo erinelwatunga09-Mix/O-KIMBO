@@ -1052,6 +1052,162 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
   });
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){var o=$('.lb');if(o)o.remove()}});
 
+/* =========================================================
+   SINCRONIZAÇÃO EM TEMPO REAL DO CONTEÚDO KIMBO
+   ========================================================= */
+
+var cloudSaveTimer = null;
+var cloudApplying = false;
+
+function getCloudContent() {
+  return {
+    prices: prices,
+    info: info,
+    extras: extras,
+    imgs: imgs,
+    texts: texts,
+    svp: svp
+  };
+}
+
+function scheduleCloudSave() {
+  if (!supabaseClient || !adminReady || !adminUser || cloudApplying) {
+    return;
+  }
+
+  clearTimeout(cloudSaveTimer);
+
+  cloudSaveTimer = setTimeout(async function () {
+    try {
+      var content = getCloudContent();
+
+      var result = await supabaseClient
+        .from('site_content')
+        .upsert({
+          id: 1,
+          content: content
+        }, {
+          onConflict: 'id'
+        });
+
+      if (result.error) {
+        console.error('Erro ao sincronizar KIMBO:', result.error);
+        toast('Não foi possível sincronizar. Verifique a ligação.');
+        return;
+      }
+
+      console.log('Conteúdo KIMBO sincronizado.');
+    } catch (error) {
+      console.error(error);
+      toast('Erro na sincronização com o Supabase.');
+    }
+  }, 700);
+}
+
+function applyCloudContent(content) {
+  if (!content || typeof content !== 'object') return;
+
+  cloudApplying = true;
+
+  try {
+    if (Array.isArray(content.prices)) {
+      prices = content.prices;
+      store.set('prices', prices);
+    }
+
+    if (content.info && typeof content.info === 'object') {
+      info = content.info;
+      store.set('info', info);
+    }
+
+    if (Array.isArray(content.extras)) {
+      extras = content.extras;
+      store.set('extras', extras);
+    }
+
+    if (content.imgs && typeof content.imgs === 'object') {
+      imgs = content.imgs;
+      store.set('imgs', imgs);
+
+      Object.keys(imgs).forEach(function (k) {
+        if (ORIG[k]) IMG[k] = imgs[k];
+      });
+    }
+
+    if (content.texts && typeof content.texts === 'object') {
+      texts = content.texts;
+      store.set('texts', texts);
+    }
+
+    if (content.svp && typeof content.svp === 'object') {
+      svp = content.svp;
+      store.set('svp', svp);
+    }
+
+    refreshImgs();
+    renderGallery();
+    renderSvp();
+    renderPrices();
+    renderContacts();
+    initTexts();
+
+  } catch (error) {
+    console.error('Erro ao aplicar conteúdo:', error);
+  } finally {
+    cloudApplying = false;
+  }
+}
+
+async function loadCloudContent() {
+  if (!supabaseClient) return;
+
+  try {
+    var result = await supabaseClient
+      .from('site_content')
+      .select('content')
+      .eq('id', 1)
+      .maybeSingle();
+
+    if (result.error) {
+      console.error('Erro ao carregar conteúdo:', result.error);
+      return;
+    }
+
+    if (result.data && result.data.content) {
+      applyCloudContent(result.data.content);
+    }
+  } catch (error) {
+    console.error('Erro ao carregar conteúdo KIMBO:', error);
+  }
+}
+
+function startCloudContent() {
+  if (!supabaseClient) return;
+
+  loadCloudContent();
+
+  supabaseClient
+    .channel('kimbo-site-content')
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'site_content',
+        filter: 'id=eq.1'
+      },
+      function (payload) {
+        if (payload.new && payload.new.content) {
+          applyCloudContent(payload.new.content);
+          console.log('Alteração recebida em tempo real.');
+        }
+      }
+    )
+    .subscribe(function (status) {
+      console.log('Estado da sincronização:', status);
+    });
+}
+
   /* Registo de visita anónimo no Supabase */
   async function recordVisit(){
     if(!supabaseClient)return;
