@@ -1096,11 +1096,20 @@ var RES_COLS={
     var out=$('#r-out'),btn=$('#r-send');
     function say(t,err,html){out.className='msg'+(err?' err':'');if(html)out.innerHTML=t;else out.textContent=t;out.hidden=false}
     if($('#r-web').value){say('Pedido enviado. Obrigado!');frRes.reset();return}
-    var nome=$('#r-nome').value.trim(),tel=$('#r-tel').value.trim(),serv=$('#r-serv').value,data=$('#r-data').value,msg=$('#r-msg').value.trim();
+   var nome=$('#r-nome').value.trim();
+var tel=$('#r-tel').value.trim();
+var email=$('#r-email').value.trim();
+var serv=$('#r-serv').value;
+var data=$('#r-data').value;
+var hora=$('#r-hora').value;
+var convidados=parseInt($('#r-convidados').value,10);
+var msg=$('#r-msg').value.trim();
     if(nome.length<2||nome.length>120){say('Indique o seu nome.',1);return}
     if(!/^[+\d][\d\s().-]{6,24}$/.test(tel)){say('Indique um telefone válido, por exemplo +244 900 000 000.',1);return}
     if(!RES_SERV[serv]){say('Escolha o serviço.',1);return}
     if(!data||data<$('#r-data').min){say('Escolha uma data a partir de hoje.',1);return}
+     if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){say('Indique um e-mail válido.',1);return}
+if(!Number.isInteger(convidados)||convidados<1){say('Indique o número de convidados.',1);return}
     if(msg.length>1000){say('A mensagem é demasiado longa.',1);return}
     if(!$('#r-ok').checked){say('Para enviar, aceite a utilização dos seus dados para esta reserva.',1);return}
     if(Date.now()-resT0<3000){say('Aguarde um instante e volte a enviar.',1);return}
@@ -1109,7 +1118,16 @@ var RES_COLS={
     resBusy=true;btn.disabled=true;btn.textContent='A enviar...';
     try{
       if(!supabaseClient)throw new Error('sem ligação');
-      var row={};row[RES_COLS.name]=nome;row[RES_COLS.phone]=tel;row[RES_COLS.service]=serv;row[RES_COLS.date]=data;if(msg)row[RES_COLS.message]=msg;
+     var row={};
+row[RES_COLS.name]=nome;
+row[RES_COLS.phone]=tel;
+row[RES_COLS.service]=serv;
+row[RES_COLS.date]=data;
+row[RES_COLS.guests]=convidados;
+
+if(email)row[RES_COLS.email]=email;
+if(hora)row[RES_COLS.time]=hora;
+if(msg)row[RES_COLS.message]=msg;
       var r=await supabaseClient.from('reservations').insert(row);
       if(r.error)throw r.error;
       resLast=Date.now();frRes.reset();
