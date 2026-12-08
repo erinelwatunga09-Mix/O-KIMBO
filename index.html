@@ -471,20 +471,66 @@ footer small{display:block;opacity:.75;margin-top:.3rem}
 <!-- RESERVAS -->
 <div class="view" data-view="reservas" hidden>
   <div class="wrap block">
-    <div class="head"><span class="eyebrow">Reservas</span><h1 style="font-size:clamp(2.4rem,6vw,4rem)">Pedir reserva</h1><p class="lead">Preencha o pedido e entramos em contacto para confirmar. Neste passo não é cobrado nada.</p></div>
+    <div class="head">
+      <span class="eyebrow">Reservas</span>
+      <h1 style="font-size:clamp(2.4rem,6vw,4rem)">Pedir reserva</h1>
+      <p class="lead">Preencha o pedido e entramos em contacto para confirmar. Neste passo não é cobrado nada.</p>
+    </div>
     <div class="panel res-panel">
       <form class="form" id="f-res" novalidate>
         <div class="res-grid">
-          <label for="r-nome">Nome<input id="r-nome" autocomplete="name" maxlength="120" placeholder="O seu nome" required></label>
-          <label for="r-tel">Telefone / WhatsApp<input id="r-tel" type="tel" autocomplete="tel" maxlength="25" placeholder="+244 ..." required></label>
-          <label for="r-serv">Serviço<select id="r-serv"><option value="piscina">Piscina</option><option value="bar">Bar</option><option value="salao">Salão de festas</option></select></label>
-          <label for="r-data">Data pretendida<input id="r-data" type="date" required></label>
+          <label for="r-nome">Nome
+            <input id="r-nome" autocomplete="name" maxlength="120" placeholder="O seu nome" required>
+          </label>
+
+          <label for="r-tel">Telefone / WhatsApp
+            <input id="r-tel" type="tel" autocomplete="tel" maxlength="25" placeholder="+244 ..." required>
+          </label>
+
+          <label for="r-email">E-mail (opcional)
+            <input id="r-email" type="email" autocomplete="email" placeholder="O seu e-mail">
+          </label>
+
+          <label for="r-serv">Serviço
+            <select id="r-serv">
+              <option value="piscina">Piscina</option>
+              <option value="bar">Bar</option>
+              <option value="salao">Salão de festas</option>
+            </select>
+          </label>
+
+          <label for="r-data">Data pretendida
+            <input id="r-data" type="date" required>
+          </label>
+
+          <label for="r-hora">Hora pretendida
+            <input id="r-hora" type="time">
+          </label>
+
+          <label for="r-convidados">Número de convidados
+            <input id="r-convidados" type="number" min="1" max="1000" value="1" required>
+          </label>
         </div>
-        <label for="r-msg">Mensagem (opcional)<textarea id="r-msg" rows="4" maxlength="1000" placeholder="Ex.: número de pessoas, tipo de evento, horário..."></textarea></label>
-        <div class="res-hp" aria-hidden="true"><label for="r-web">Não preencha este campo<input id="r-web" tabindex="-1" autocomplete="off"></label></div>
-        <label class="res-consent" for="r-ok"><input type="checkbox" id="r-ok"><span>Autorizo o KIMBO a usar o meu nome e contacto apenas para responder a este pedido de reserva. Para eliminar os meus dados, basta pedir pelo telefone ou WhatsApp.</span></label>
+
+        <label for="r-msg">Mensagem (opcional)
+          <textarea id="r-msg" rows="4" maxlength="1000" placeholder="Ex.: tipo de evento ou outras informações..."></textarea>
+        </label>
+
+        <div class="res-hp" aria-hidden="true">
+          <label for="r-web">Não preencha este campo
+            <input id="r-web" tabindex="-1" autocomplete="off">
+          </label>
+        </div>
+
+        <label class="res-consent" for="r-ok">
+          <input type="checkbox" id="r-ok">
+          <span>Autorizo o KIMBO a usar o meu nome e contacto apenas para responder a este pedido de reserva. Para eliminar os meus dados, basta pedir pelo telefone ou WhatsApp.</span>
+        </label>
+
         <div class="msg" id="r-out" role="status" hidden></div>
+
         <button class="btn btn-gold" type="submit" id="r-send">Enviar pedido de reserva</button>
+
         <p class="res-note">Recolhemos só o necessário para tratar da reserva. Os pedidos não são públicos e só o proprietário os vê.</p>
       </form>
     </div>
