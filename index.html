@@ -710,7 +710,20 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
     $('#gal-full').innerHTML='<div class="gal-nav" role="navigation" aria-label="Áreas da galeria">'+nav+'</div>'+h;
   }
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-gal-go]');if(!b)return;var t=document.getElementById('gal-'+b.getAttribute('data-gal-go'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
-  function saveExtras(list){extras=list;mem.extras=list;try{localStorage.setItem('kimbo.extras',JSON.stringify(list));return true}catch(e){return false}}
+  
+function saveExtras(list){
+  extras=list;
+  mem.extras=list;
+  var ok=true;
+  try{
+    localStorage.setItem('kimbo.extras',JSON.stringify(list));
+  }catch(e){
+    ok=false;
+  }
+  scheduleCloudSave();
+  return ok;
+}
+
   function shrink(file,mx,q){return new Promise(function(res){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,(mx||1200)/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);try{res(c.toDataURL('image/jpeg',q||0.8))}catch(e){res(null)}};im.onerror=function(){res(null)};im.src=r.result};r.onerror=function(){res(null)};r.readAsDataURL(file)})}
   renderGallery();
 
@@ -984,7 +997,18 @@ $('#f-info').addEventListener('submit',function(e){e.preventDefault();info={tel:
 
   /* Edição: fotografias e textos */
   var imgs=store.get('imgs',{});
-  function saveImgs(){try{localStorage.setItem('kimbo.imgs',JSON.stringify(imgs));return true}catch(e){return false}}
+  
+function saveImgs(){
+  var ok=true;
+  try{
+    localStorage.setItem('kimbo.imgs',JSON.stringify(imgs));
+  }catch(e){
+    ok=false;
+  }
+  scheduleCloudSave();
+  return ok;
+}
+
   function refreshImgs(){$$('img[data-src-img]').forEach(function(i){i.src=IMG[i.getAttribute('data-src-img')]});tiles.forEach(function(t){if(t.k)t.img=IMG[t.k]});renderGallery()}
   function swapSite(k,file){shrink(file).then(function(src){if(!src){toast('Não foi possível ler a fotografia. Use JPG ou PNG.');return}IMG[k]=src;imgs[k]=src;mem.imgs=imgs;var ok=saveImgs();refreshImgs();renderAdmin();toast(ok?'Fotografia trocada em todo o site.':'Trocada, mas o navegador está cheio e não vai guardar ao fechar.')})}
   function resetSite(k){IMG[k]=ORIG[k];delete imgs[k];mem.imgs=imgs;saveImgs();refreshImgs();renderAdmin();toast('Fotografia original reposta.')}
@@ -1018,15 +1042,31 @@ $('#f-info').addEventListener('submit',function(e){e.preventDefault();info={tel:
     $$('[data-swap]',app).forEach(function(i){i.addEventListener('change',function(){if(i.files[0])swapSite(i.getAttribute('data-swap'),i.files[0])})});
     $$('[data-swapx]',app).forEach(function(i){i.addEventListener('change',function(){if(i.files[0])swapExtra(i.getAttribute('data-swapx'),i.files[0])})});
     $$('[data-rst]',app).forEach(function(b){b.addEventListener('click',function(){resetSite(b.getAttribute('data-rst'))})});
-    $('#f-texts').addEventListener('submit',function(e){e.preventDefault();var n={};textFields.forEach(function(f){var v=$('#tx-'+f.id).value.trim();if(v&&v!==f.def)n[f.id]=v;setText(f,v||f.def)});texts=n;store.set('texts',texts);toast('Textos atualizados no site.')});
-    $('#t-reset').addEventListener('click',function(){texts={};store.set('texts',texts);textFields.forEach(function(f){setText(f,f.def)});renderAdmin();toast('Textos originais repostos.')});
+    $('#f
+$('#f-texts').addEventListener('submit',function(e){e.preventDefault();var n={};textFields.forEach(function(f){var v=$('#tx-'+f.id).value.trim();if(v&&v!==f.def)n[f.id]=v;setText(f,v||f.def)});texts=n;store.set('texts',texts);scheduleCloudSave();toast('Textos atualizados no site.')});
+
+    
+$('#t-reset').addEventListener('click',function(){texts={};store.set('texts',texts);textFields.forEach(function(f){setText(f,f.def)});scheduleCloudSave();renderAdmin();toast('Textos originais repostos.')});
+
   }
 
   /* Fotografias dos serviços (várias por serviço) */
   var svp=store.get('svp',{});
   var svNames={piscina:'Piscina',bar:'Bar',salao:'Salão de festas'};
   Object.keys(svNames).forEach(function(k){if(!svp[k])svp[k]=[]});
-  function saveSvp(){mem.svp=svp;try{localStorage.setItem('kimbo.svp',JSON.stringify(svp));return true}catch(e){return false}}
+ 
+function saveSvp(){
+  mem.svp=svp;
+  var ok=true;
+  try{
+    localStorage.setItem('kimbo.svp',JSON.stringify(svp));
+  }catch(e){
+    ok=false;
+  }
+  scheduleCloudSave();
+  return ok;
+}
+
   function renderSvp(){Object.keys(svNames).forEach(function(k){var g=$('[data-view=servico-'+k+'] .gallery');if(!g)return;$$('.xtra',g).forEach(function(n){n.remove()});g.insertAdjacentHTML('beforeend',svp[k].map(function(x){return '<figure class="scene sc-deck xtra" style="margin:0"><img src="'+x.src+'" alt="'+attr(x.t)+'" loading="lazy"><span class="tag">'+esc(x.t)+'</span></figure>'}).join(''))})}
   function svcPhotoPanel(){
     return '<div class="panel" style="margin-bottom:1.2rem"><h3>Fotografias dos serviços</h3><p class="empty" style="margin-bottom:1rem">Adicione várias fotografias de cada serviço de uma só vez. Elas aparecem na página própria do serviço, junto às que já existem.</p>'+Object.keys(svNames).map(function(k){var n=svNames[k],l=svp[k];
