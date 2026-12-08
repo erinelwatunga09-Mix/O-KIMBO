@@ -1063,6 +1063,7 @@ function saveImgs(){
     return '<div class="panel" style="margin-bottom:1.2rem"><h3>Gestão de textos</h3><p class="empty" style="margin-bottom:1rem">Abra uma secção, altere o que quiser e clique em "Guardar textos".</p><form class="edit" id="f-texts">'+groups.map(function(g){return '<details style="border:1px solid var(--line);border-radius:12px;padding:.6rem 1rem;background:var(--paper)"><summary style="cursor:pointer;font-weight:500;color:var(--deep)">'+esc(g)+'</summary><div class="edit" style="margin-top:.8rem">'+map[g].map(function(f){var v=texts[f.id]?texts[f.id]:f.def;return '<label for="tx-'+f.id+'" style="grid-template-columns:1fr">'+esc(f.l)+(f.long?'<textarea id="tx-'+f.id+'" rows="3">'+esc(v)+'</textarea>':'<input id="tx-'+f.id+'" value="'+attr(v)+'">')+'</label>'}).join('')+'</div></details>'}).join('')+'<div style="display:flex;gap:.6rem;flex-wrap:wrap"><button class="btn btn-dark" type="submit">Guardar textos</button><button class="btn btn-line" type="button" id="t-reset">Repor textos originais</button></div></form></div>';
   }
      
+ 
 function bindEdit(app){
   $$('[data-swap]',app).forEach(function(i){
     i.addEventListener('change',function(){
@@ -1109,6 +1110,7 @@ function bindEdit(app){
     toast('Textos originais repostos.');
   });
 }
+
 
   /* Fotografias dos serviços (várias por serviço) */
   var svp=store.get('svp',{});
