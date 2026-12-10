@@ -2,7 +2,7 @@
 </head><body>
 <title>KIMBO Espaço de Lazer</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@300;400;500;600&family=Great+Vibes&display=swap">
 <style>
 /* Layout: cabeçalho fixo, vistas por hash (início, serviços, galeria, contactos, entrar, admin).
    Fotografias reais substituem as cenas ilustradas. */
@@ -97,6 +97,7 @@ nav a.cta[aria-current="page"]{background:var(--deep);color:#fff}
 .hero .wrap{position:relative;z-index:2;padding-top:5.5rem;padding-bottom:7.5rem}
 .hero h1{color:#fff;font-size:clamp(2.6rem,7.2vw,5.2rem);max-width:15ch;font-weight:600}
 .hero h1 em{font-style:italic;color:#F1D48A}
+@media (min-width:700px){.hero h1 .nb{white-space:nowrap}}
 .hero p.sub{font-size:clamp(1.05rem,2vw,1.3rem);margin-top:1.2rem;max-width:36ch;color:#EAF7F4;font-weight:300}
 .hero .actions{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:2rem}
 .hero .pin{display:inline-flex;gap:.5rem;align-items:center;margin-bottom:1.2rem;padding:.35rem .9rem;border:1px solid rgba(255,255,255,.4);border-radius:999px;font-size:.8rem;letter-spacing:.16em;text-transform:uppercase}
@@ -138,6 +139,41 @@ section.block{padding-top:4.5rem;padding-bottom:4.5rem}
 .res-consent input{width:auto;margin-top:.2rem;flex:none}
 .res-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .res-note{font-size:.85rem;color:var(--muted);margin:.2rem 0 0}
+/* NATAL */
+.natal .top{border-bottom:2px solid #c8312f}
+.natal .hero::after{background:radial-gradient(ellipse at 28% 45%,rgba(176,18,34,.38),rgba(96,0,14,.74) 78%),linear-gradient(180deg,rgba(60,0,8,.4),rgba(60,0,8,.05) 40%,rgba(60,0,8,.55))}
+.natal .gate::after{background:radial-gradient(ellipse at 50% 35%,rgba(176,18,34,.5),rgba(96,0,14,.9) 85%)}
+.natal .gate-in{position:relative;z-index:2}
+.natal .hero h1{font-size:clamp(2.1rem,5.2vw,3.8rem);max-width:24ch}
+.xd{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.xd svg{position:absolute;display:block;overflow:visible}
+.xd .xbr{top:-6px;left:-12px;width:clamp(150px,27vw,320px);height:auto}
+.xd .xbr.r{left:auto;right:-12px;transform:scaleX(-1)}
+.xd .xo{top:0;width:clamp(34px,4.6vw,62px);height:auto;transform-origin:50% 0;animation:xsw 5s ease-in-out infinite}
+.xd .xw{width:clamp(40px,5.5vw,78px);height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+@keyframes xsw{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+.xb{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,236,170,.95),rgba(255,200,90,.35) 55%,rgba(255,200,90,0) 72%);animation:xbk 3.4s ease-in-out infinite;opacity:.8}
+@keyframes xbk{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:.95;transform:scale(1.1)}}
+.xhead{margin:1.1rem 0 .8rem;position:relative}
+.xhead .xbells{width:clamp(64px,9vw,96px);height:auto;display:block;margin-bottom:-.3rem;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.xscript{font-family:'Great Vibes','Snell Roundhand','Brush Script MT','Segoe Script',cursive;font-size:clamp(3.6rem,11vw,7rem);line-height:1;padding:.05em .1em .12em;background:linear-gradient(180deg,#fff3b8 0%,#f1c75a 45%,#b8841a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #6f0b12) drop-shadow(0 8px 14px rgba(0,0,0,.35));width:fit-content}
+.xrib{display:inline-block;margin:-.9rem 0 0 clamp(1rem,5vw,3rem);padding:.5rem 2.4rem;background:linear-gradient(180deg,#e0262f,#a60f1b);clip-path:polygon(0 0,100% 0,calc(100% - 16px) 50%,100% 100%,0 100%,16px 50%);filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.xrib span{font-family:'Great Vibes','Snell Roundhand','Brush Script MT','Segoe Script',cursive;font-size:clamp(1.5rem,3.6vw,2.2rem);color:#fff;line-height:1.1}
+@media (max-width:640px){.xd .m{display:none}}
+@media (prefers-reduced-motion:reduce){.xd .xo,.xb{animation:none}}
+
+.xs{position:fixed;inset:0;z-index:25;pointer-events:none}
+.xl{position:absolute;left:0;right:0;top:100%;height:30px;overflow:hidden;pointer-events:none;display:flex}
+.xl::before{content:"";position:absolute;left:0;right:0;top:2px;height:2px;background:rgba(7,53,40,.55)}
+.xl i{flex:none;width:34px;height:30px;position:relative}
+.xl i::before{content:"";position:absolute;left:50%;top:3px;width:4px;height:6px;margin-left:-2px;background:#2b3a33;border-radius:1px}
+.xl i::after{content:"";position:absolute;left:50%;top:8px;width:10px;height:14px;margin-left:-5px;border-radius:50% 50% 50% 50%/55% 55% 45% 45%;background:var(--c);box-shadow:0 0 10px 2px var(--c);animation:xtw 1.8s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes xtw{0%,100%{opacity:.45;box-shadow:0 0 4px 0 var(--c)}50%{opacity:1;box-shadow:0 0 12px 3px var(--c)}}
+.xp{display:inline-flex;align-items:center;gap:.4rem;margin-left:.6rem;padding:.4rem .95rem;border-radius:99px;background:#c8312f;color:#fff;font-size:.82rem;letter-spacing:.05em;font-weight:500;vertical-align:middle}
+.xt{position:fixed;left:.8rem;bottom:calc(.8rem + env(safe-area-inset-bottom,0px));z-index:26;border:1px solid rgba(7,53,40,.25);background:rgba(255,255,255,.92);color:var(--deep);border-radius:99px;padding:.45rem .85rem;font:inherit;font-size:.82rem;cursor:pointer;backdrop-filter:blur(6px)}
+.xt[aria-pressed="false"]{opacity:.65;text-decoration:line-through}
+.natal-off .xs,.natal-off .xt,.natal-off .xl{display:none}
+@media (prefers-reduced-motion:reduce){.xl i::after{animation:none;opacity:.9}}
 .gal-nav{display:flex;gap:.6rem;flex-wrap:wrap;margin:0 0 2rem}
 .gal-area{scroll-margin-top:6rem;margin-bottom:2.8rem}
 .gal-area h3{font-family:var(--display);font-size:1.7rem;color:var(--deep);margin:0 0 1rem;display:flex;align-items:baseline;gap:.7rem;border-bottom:1px solid rgba(7,53,40,.14);padding-bottom:.6rem}
@@ -303,7 +339,7 @@ footer small{display:block;opacity:.75;margin-top:.3rem}
     <img data-src-img="inicio" alt="Piscina do KIMBO com relvado, esplanada e mural do golfinho" fetchpriority="high" style="object-position:50% 60%">
     <div class="wrap">
       <span class="pin rise"><svg width="14" height="14"><use href="#pin"/></svg> Bié, Angola</span>
-      <h1 class="rise d1">KIMBO – Onde os melhores <em>momentos</em> acontecem</h1>
+      <h1 class="rise d1"><span class="nb">O KIMBO -</span> <span class="nb">O LAZER MORA AQUI</span></h1>
       <p class="sub rise d2">Lazer, diversão e celebrações num único lugar</p>
     </div>
   </section>
@@ -469,15 +505,9 @@ footer small{display:block;opacity:.75;margin-top:.3rem}
 </div>
 
 <!-- RESERVAS -->
-
-<!-- RESERVAS -->
 <div class="view" data-view="reservas" hidden>
   <div class="wrap block">
-    <div class="head">
-      <span class="eyebrow">Reservas</span>
-      <h1 style="font-size:clamp(2.4rem,6vw,4rem)">Pedir reserva</h1>
-      <p class="lead">Preencha o pedido e entramos em contacto para confirmar. Neste passo não é cobrado nada.</p>
-    </div>
+    <div class="head"><span class="eyebrow">Reservas</span><h1 style="font-size:clamp(2.4rem,6vw,4rem)">Pedir reserva</h1><p class="lead">Preencha o pedido e entramos em contacto para confirmar. Neste passo não é cobrado nada.</p></div>
     <div class="panel res-panel">
       <form class="form" id="f-res" novalidate>
         <div class="res-grid">
@@ -514,31 +544,16 @@ footer small{display:block;opacity:.75;margin-top:.3rem}
           </label>
         </div>
 
-        <label for="r-msg">Mensagem (opcional)
-          <textarea id="r-msg" rows="4" maxlength="1000" placeholder="Ex.: tipo de evento ou outras informações..."></textarea>
-        </label>
-
-        <div class="res-hp" aria-hidden="true">
-          <label for="r-web">Não preencha este campo
-            <input id="r-web" tabindex="-1" autocomplete="off">
-          </label>
-        </div>
-
-        <label class="res-consent" for="r-ok">
-          <input type="checkbox" id="r-ok">
-          <span>Autorizo o KIMBO a usar o meu nome e contacto apenas para responder a este pedido de reserva. Para eliminar os meus dados, basta pedir pelo telefone ou WhatsApp.</span>
-        </label>
-
+        <label for="r-msg">Mensagem (opcional)<textarea id="r-msg" rows="4" maxlength="1000" placeholder="Ex.: tipo de evento ou outras informações..."></textarea></label>
+        <div class="res-hp" aria-hidden="true"><label for="r-web">Não preencha este campo<input id="r-web" tabindex="-1" autocomplete="off"></label></div>
+        <label class="res-consent" for="r-ok"><input type="checkbox" id="r-ok"><span>Autorizo o KIMBO a usar o meu nome e contacto apenas para responder a este pedido de reserva. Para eliminar os meus dados, basta pedir pelo telefone ou WhatsApp.</span></label>
         <div class="msg" id="r-out" role="status" hidden></div>
-
         <button class="btn btn-gold" type="submit" id="r-send">Enviar pedido de reserva</button>
-
         <p class="res-note">Recolhemos só o necessário para tratar da reserva. Os pedidos não são públicos e só o proprietário os vê.</p>
       </form>
     </div>
   </div>
 </div>
-
 
 <!-- ACESSO (página de entrada) -->
 <div class="view" data-view="acesso" hidden>
@@ -1073,16 +1088,16 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
   var views=['acesso','inicio','servico-piscina','servico-bar','servico-salao','servicos','galeria','reservas','contactos','entrar','admin'];
   var firstLoad=true;
   /* RESERVAS: formulário público. Só INSERE; quem lê é o administrador (RLS). */
-var RES_COLS={
-  name:'customer_name',
-  email:'customer_email',
-  phone:'customer_phone',
-  service:'service',
-  date:'reservation_date',
-  time:'reservation_time',
-  guests:'guests',
-  message:'message'
-};
+  var RES_COLS={
+    name:'customer_name',
+    email:'customer_email',
+    phone:'customer_phone',
+    service:'service',
+    date:'reservation_date',
+    time:'reservation_time',
+    guests:'guests',
+    message:'message'
+  };
   var RES_SERV={piscina:'Piscina',bar:'Bar',salao:'Salão de festas'};
   var RES_EMAIL=''; /* e-mail público da empresa, ex.: 'geral@exemplo.com'. Se preencher, aparece o botão "Enviar por e-mail" depois da reserva. */
   var resPre='',resT0=0,resBusy=false,resLast=0;
@@ -1099,20 +1114,13 @@ var RES_COLS={
     var out=$('#r-out'),btn=$('#r-send');
     function say(t,err,html){out.className='msg'+(err?' err':'');if(html)out.innerHTML=t;else out.textContent=t;out.hidden=false}
     if($('#r-web').value){say('Pedido enviado. Obrigado!');frRes.reset();return}
-    var nome=$('#r-nome').value.trim();
-var tel=$('#r-tel').value.trim();
-var email=$('#r-email').value.trim();
-var serv=$('#r-serv').value;
-var data=$('#r-data').value;
-var hora=$('#r-hora').value;
-var convidados=parseInt($('#r-convidados').value,10);
-var msg=$('#r-msg').value.trim();
+    var nome=$('#r-nome').value.trim(),tel=$('#r-tel').value.trim(),email=$('#r-email').value.trim(),serv=$('#r-serv').value,data=$('#r-data').value,hora=$('#r-hora').value,convidados=parseInt($('#r-convidados').value,10),msg=$('#r-msg').value.trim();
     if(nome.length<2||nome.length>120){say('Indique o seu nome.',1);return}
     if(!/^[+\d][\d\s().-]{6,24}$/.test(tel)){say('Indique um telefone válido, por exemplo +244 900 000 000.',1);return}
     if(!RES_SERV[serv]){say('Escolha o serviço.',1);return}
     if(!data||data<$('#r-data').min){say('Escolha uma data a partir de hoje.',1);return}
-     if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){say('Indique um e-mail válido.',1);return}
-if(!Number.isInteger(convidados)||convidados<1){say('Indique o número de convidados.',1);return}
+    if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){say('Indique um e-mail válido.',1);return}
+    if(!Number.isInteger(convidados)||convidados<1||convidados>1000){say('Indique o número de convidados.',1);return}
     if(msg.length>1000){say('A mensagem é demasiado longa.',1);return}
     if(!$('#r-ok').checked){say('Para enviar, aceite a utilização dos seus dados para esta reserva.',1);return}
     if(Date.now()-resT0<3000){say('Aguarde um instante e volte a enviar.',1);return}
@@ -1122,15 +1130,14 @@ if(!Number.isInteger(convidados)||convidados<1){say('Indique o número de convid
     try{
       if(!supabaseClient)throw new Error('sem ligação');
       var row={};
-row[RES_COLS.name]=nome;
-row[RES_COLS.phone]=tel;
-row[RES_COLS.service]=serv;
-row[RES_COLS.date]=data;
-row[RES_COLS.guests]=convidados;
-
-if(email)row[RES_COLS.email]=email;
-if(hora)row[RES_COLS.time]=hora;
-if(msg)row[RES_COLS.message]=msg;
+      row[RES_COLS.name]=nome;
+      row[RES_COLS.phone]=tel;
+      row[RES_COLS.service]=serv;
+      row[RES_COLS.date]=data;
+      row[RES_COLS.guests]=convidados;
+      if(email)row[RES_COLS.email]=email;
+      if(hora)row[RES_COLS.time]=hora;
+      if(msg)row[RES_COLS.message]=msg;
       var r=await supabaseClient.from('reservations').insert(row);
       if(r.error)throw r.error;
       resLast=Date.now();frRes.reset();
@@ -1178,4 +1185,63 @@ if(msg)row[RES_COLS.message]=msg;
 })();
 </script>
 
+<script>
+/* EFEITOS DE NATAL: neve, luzes e mensagem. Ativos de 1 dez a 6 jan.
+   Para ver sempre, ponha NATAL_SEMPRE = true. Para remover, apague este bloco <script>. */
+(function(){
+  var NATAL_SEMPRE=false;
+  var d=new Date(),m=d.getMonth();
+  if(!(NATAL_SEMPRE||m===11||(m===0&&d.getDate()<=6)))return;
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var h=document.querySelector('header.top');
+  if(h){var L=document.createElement('div'),cs=['#d93a3a','#f3c969','#2fa36b','#fff7e0'],x='';L.className='xl';L.setAttribute('aria-hidden','true');
+    for(var i=0;i<80;i++)x+='<i style="--c:'+cs[i%4]+';--d:'+((i%5)*.36).toFixed(2)+'s"></i>';L.innerHTML=x;h.appendChild(L)}
+  document.documentElement.classList.add('natal');
+  var defs='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'
+   +'<radialGradient id="xgR" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ff6a5e"/><stop offset=".55" stop-color="#d4202c"/><stop offset="1" stop-color="#7d0714"/></radialGradient>'
+   +'<radialGradient id="xgG" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#e2b440"/><stop offset="1" stop-color="#8f6a14"/></radialGradient>'
+   +'<linearGradient id="xgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f23a3a"/><stop offset="1" stop-color="#9c0b18"/></linearGradient>'
+   +'<clipPath id="xcB"><circle cx="30" cy="84" r="27"/></clipPath></defs></svg>';
+  function branch(cls){
+    var N=15,c=['#14502b','#1f7a3f','#2e9a52'],n='',i,t,x,y,dx,dy,a,l,k;
+    for(i=0;i<=N;i++){t=i/N;x=2*(1-t)*t*90+t*t*190;y=2*(1-t)*t*10+t*t*70;dx=180*(1-t)+200*t;dy=20*(1-t)+120*t;a=Math.atan2(dy,dx);l=36*(1-t*.5)+8;
+      for(k=-1;k<=1;k+=2)n+='<line x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+(x+Math.cos(a+k*.95)*l).toFixed(1)+'" y2="'+(y+Math.sin(a+k*.95)*l).toFixed(1)+'" stroke="'+c[(i+(k>0?1:0))%3]+'" stroke-width="4.5" stroke-linecap="round"/>'}
+    return '<svg class="xbr '+(cls||'')+'" viewBox="0 0 235 150"><path d="M0 0Q90 10 190 70" fill="none" stroke="#5b3a22" stroke-width="3.5"/>'+n+'</svg>'}
+  function bow(st,cls){return '<svg class="xw '+(cls||'')+'" style="'+st+'" viewBox="0 0 80 60"><g fill="url(#xgB)" stroke="#6d0511" stroke-width=".8"><path d="M40 30C20 0 0 8 6 30C10 50 28 50 40 30Z"/><path d="M40 30C60 0 80 8 74 30C70 50 52 50 40 30Z"/><path d="M40 30L24 58L36 52L40 38Z"/><path d="M40 30L56 58L44 52L40 38Z"/><circle cx="40" cy="30" r="7"/></g></svg>'}
+  function ball(st,gold,cls){
+    var b=gold?'<circle cx="30" cy="84" r="27" fill="url(#xgG)"/><g stroke="#fff3c4" stroke-width="1.4" opacity=".8"><path d="M30 66V102M14.5 75L45.5 93M14.5 93L45.5 75"/></g>'
+      :'<circle cx="30" cy="84" r="27" fill="url(#xgR)"/><g clip-path="url(#xcB)" fill="#fff" opacity=".92"><rect x="-10" y="60" width="90" height="7" transform="rotate(-24 30 84)"/><rect x="-10" y="76" width="90" height="7" transform="rotate(-24 30 84)"/><rect x="-10" y="92" width="90" height="7" transform="rotate(-24 30 84)"/></g>';
+    return '<svg class="xo '+(cls||'')+'" style="'+st+'" viewBox="0 0 60 118"><line x1="30" y1="0" x2="30" y2="50" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/><rect x="25" y="48" width="10" height="9" rx="2" fill="url(#xgG)"/>'+b+'<ellipse cx="21" cy="72" rx="7" ry="4.5" fill="#fff" opacity=".35" transform="rotate(-35 21 72)"/></svg>'}
+  function bokeh(){var o='',i;for(i=0;i<16;i++)o+='<span class="xb" style="left:'+((i*37+11)%96)+'%;top:'+((i*53+7)%90)+'%;width:'+(6+(i*7)%16)+'px;height:'+(6+(i*7)%16)+'px;animation-delay:'+((i%6)*.55).toFixed(2)+'s"></span>';return o}
+  var decor='<div class="xd" aria-hidden="true">'+branch('')+branch('r')+ball('left:5%',0,'')+ball('right:7%;width:clamp(40px,5.4vw,72px)',1,'')+ball('left:14%;width:clamp(26px,3.4vw,44px)',1,'m')+ball('right:18%;width:clamp(28px,3.6vw,48px)',0,'m')
+    +bow('left:2%;bottom:24%',' ')+bow('right:4%;bottom:8%;transform:rotate(14deg)',' ')+bow('right:34%;top:12%;width:clamp(30px,4vw,52px);transform:rotate(-10deg)','m')+bokeh()+'</div>';
+  document.body.insertAdjacentHTML('afterbegin',defs);
+  var hero=document.querySelector('.hero'),gate=document.querySelector('.gate');
+  if(hero)hero.insertAdjacentHTML('beforeend',decor);
+  if(gate)gate.insertAdjacentHTML('beforeend',decor);
+  var pin=document.querySelector('.hero .pin');
+  if(pin)pin.insertAdjacentHTML('afterend','<div class="xhead"><svg class="xbells" viewBox="0 0 110 80" aria-hidden="true"><g transform="translate(36 42) rotate(-14)"><path d="M-20 26C-20 6 -9 -18 0 -18C9 -18 20 6 20 26Q24 31 26 33H-26Q-24 31 -20 26Z" fill="url(#xgG)" stroke="#8f6a14"/><circle cy="37" r="4.5" fill="#b8860b"/></g><g transform="translate(74 42) rotate(14)"><path d="M-20 26C-20 6 -9 -18 0 -18C9 -18 20 6 20 26Q24 31 26 33H-26Q-24 31 -20 26Z" fill="url(#xgG)" stroke="#8f6a14"/><circle cy="37" r="4.5" fill="#b8860b"/></g><g transform="translate(33 -4) scale(.55)" fill="url(#xgB)" stroke="#6d0511" stroke-width=".8"><path d="M40 30C20 0 0 8 6 30C10 50 28 50 40 30Z"/><path d="M40 30C60 0 80 8 74 30C70 50 52 50 40 30Z"/><circle cx="40" cy="30" r="7"/></g></svg><div class="xscript">Feliz Natal</div></div>');
+  if(reduz)return;
+  var cv=document.createElement('canvas'),ctx=cv.getContext('2d'),W=0,H=0,fl=[],on=true,raf=0;
+  cv.className='xs';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
+  var bt=document.createElement('button');bt.type='button';bt.className='xt';bt.setAttribute('aria-pressed','true');bt.setAttribute('aria-label','Ligar ou desligar a neve');bt.textContent='❄ Neve';document.body.appendChild(bt);
+  function mk(top){return{x:Math.random()*W,y:top?-8:Math.random()*H,r:1.2+Math.random()*2.8,v:.5+Math.random()*1.1,s:Math.random()*6.28,a:.7+Math.random()*.3}}
+  function size(){var r=Math.min(window.devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0);
+    var n=Math.round(Math.min(90,Math.max(28,W/14)));while(fl.length<n)fl.push(mk(false));fl.length=n}
+  function tick(){
+    if(!on||document.hidden){raf=0;return}
+    ctx.clearRect(0,0,W,H);ctx.lineWidth=.8;ctx.strokeStyle='rgba(110,150,175,.6)';
+    for(var i=0;i<fl.length;i++){var f=fl[i];f.y+=f.v;f.s+=.012;f.x+=Math.sin(f.s)*.5;
+      if(f.y>H+6){fl[i]=f=mk(true)}
+      ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.283);ctx.fillStyle='rgba(255,255,255,'+f.a+')';ctx.fill();ctx.stroke()}
+    raf=requestAnimationFrame(tick)}
+  function go(){if(!raf&&on)raf=requestAnimationFrame(tick)}
+  bt.addEventListener('click',function(){on=!on;bt.setAttribute('aria-pressed',on?'true':'false');if(on)go();else ctx.clearRect(0,0,W,H)});
+  document.addEventListener('visibilitychange',go);
+  window.addEventListener('resize',size);
+  function vis(){document.documentElement.classList.toggle('natal-off',location.hash==='#admin')}
+  window.addEventListener('hashchange',vis);vis();
+  size();go();
+})();
+</script>
 </body></html>
