@@ -210,6 +210,9 @@ section.block{padding-top:4.5rem;padding-bottom:4.5rem}
 .lb img{max-width:100%;max-height:86vh;border-radius:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
 .lb button{position:absolute;top:calc(1rem + env(safe-area-inset-top,0px));right:1rem}
 
+
+.res-admin-list{display:grid;gap:.85rem;margin-top:1rem}.res-admin-card{border:1px solid var(--line);border-radius:14px;padding:1rem;background:#fff;display:grid;gap:.65rem;min-width:0}.res-admin-top{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;align-items:center}.res-admin-card h4{margin:0;color:var(--deep);font-size:1.08rem}.res-admin-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.35rem .9rem;font-size:.9rem}.res-admin-details span{overflow-wrap:anywhere}.res-admin-actions{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}.res-admin-actions select{width:auto;min-width:150px;padding:.5rem .7rem}.res-admin-empty{padding:1rem;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
+
 /* Formulários */
 .form{display:grid;gap:1rem}
 label{display:grid;gap:.35rem;font-size:.9rem;font-weight:500;color:var(--deep)}
@@ -251,7 +254,7 @@ table{border-collapse:collapse;width:100%;min-width:480px;font-size:.93rem}
 th{text-align:left;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;padding:.5rem .6rem;border-bottom:1px solid var(--line)}
 td{padding:.65rem .6rem;border-bottom:1px solid var(--line)}
 .pill{display:inline-block;padding:.15rem .7rem;border-radius:999px;font-size:.8rem;font-weight:500}
-.pill.p{background:#FBF0D3;color:#7A5A0E}.pill.c{background:#D7F1E7;color:#0B5A3B}
+.pill.p{background:#FBF0D3;color:#7A5A0E}.pill.c{background:#D7F1E7;color:#0B5A3B}.pill.x{background:#FCE8E4;color:#8A2A1A}
 .bars{display:grid;gap:.7rem}
 .bar{display:grid;gap:.25rem;font-size:.9rem}
 .bar i{display:block;height:10px;border-radius:99px;background:var(--foam);overflow:hidden}
@@ -946,6 +949,53 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
       s+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="6" fill="'+(i===5?'#C8A24A':'#12A5A0')+'"/><text x="'+(x+bw/2)+'" y="'+(H-8)+'" text-anchor="middle" font-size="12" fill="#4D675F">'+days[i]+'</text><text x="'+(x+bw/2)+'" y="'+(y-5)+'" text-anchor="middle" font-size="11" fill="#10201B">'+v+'</text>'});
     return s+'</svg>';
   }
+  var adminReservationsTimer=null;
+  var adminReservationsCache=[];
+  function reservationDate(v){if(!v)return '—';var p=String(v).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:String(v)}
+  function reservationWhatsApp(phone,name){
+    var d=String(phone||'').replace(/\D/g,'');if(d.length===9)d='244'+d;if(!d)return '';
+    var m='Olá '+(name||'')+', estamos a contactar sobre o seu pedido de reserva no KIMBO.';
+    return 'https://wa.me/'+d+'?text='+encodeURIComponent(m);
+  }
+  function renderReservationCards(){
+    var host=$('#adm-res-list');if(!host)return;
+    var filter=$('#adm-res-filter')?$('#adm-res-filter').value:'todas';
+    var list=adminReservationsCache.filter(function(r){return filter==='todas'||(r.status||'pendente')===filter});
+    if(!list.length){host.innerHTML='<div class="res-admin-empty">'+(adminReservationsCache.length?'Não existem reservas neste estado.':'Ainda não existem reservas registadas.')+'</div>';return}
+    host.innerHTML=list.map(function(r){
+      var status=r.status||'pendente',cls=status==='confirmada'?'c':status==='cancelada'?'x':'p';
+      var wa=reservationWhatsApp(r.customer_phone,r.customer_name);
+      var details=[['Telefone',r.customer_phone],['E-mail',r.customer_email],['Serviço',r.service],['Data',reservationDate(r.reservation_date)],['Hora',r.reservation_time],['Convidados',r.guests],['Mensagem',r.message]];
+      return '<article class="res-admin-card" data-res-id="'+attr(String(r.id))+'"><div class="res-admin-top"><h4>'+esc(r.customer_name||'Cliente sem nome')+'</h4><span class="pill '+cls+'">'+esc(status)+'</span></div><div class="res-admin-details">'+details.filter(function(x){return x[1]!==null&&x[1]!==undefined&&String(x[1]).trim()!==''}).map(function(x){return '<span><b>'+esc(x[0])+':</b> '+esc(String(x[1]))+'</span>'}).join('')+'</div><div class="res-admin-actions"><select data-res-status aria-label="Estado da reserva"><option value="pendente" '+(status==='pendente'?'selected':'')+'>Pendente</option><option value="confirmada" '+(status==='confirmada'?'selected':'')+'>Confirmada</option><option value="cancelada" '+(status==='cancelada'?'selected':'')+'>Cancelada</option></select><button class="btn btn-dark btn-sm" type="button" data-res-save>Guardar estado</button>'+(wa?'<a class="btn btn-gold btn-sm" href="'+wa+'" target="_blank" rel="noopener">WhatsApp</a>':'')+'<button class="btn btn-line btn-sm" type="button" data-res-delete>Apagar</button></div></article>';
+    }).join('');
+    $$('[data-res-save]',host).forEach(function(b){b.addEventListener('click',async function(){
+      var card=b.closest('[data-res-id]'),id=card.getAttribute('data-res-id'),status=$('[data-res-status]',card).value;
+      b.disabled=true;b.textContent='A guardar...';
+      try{var q=await supabaseClient.from('reservations').update({status:status}).eq('id',id);if(q.error)throw q.error;toast('Estado da reserva actualizado.');await loadAdminReservations()}
+      catch(e){console.error('Actualizar reserva:',e);toast('Não foi possível actualizar. Verifique as permissões.');b.disabled=false;b.textContent='Guardar estado'}
+    })});
+    $$('[data-res-delete]',host).forEach(function(b){b.addEventListener('click',async function(){
+      var card=b.closest('[data-res-id]'),id=card.getAttribute('data-res-id');
+      if(!confirm('Tem a certeza de que pretende apagar esta reserva? Esta acção não pode ser desfeita.'))return;
+      b.disabled=true;b.textContent='A apagar...';
+      try{var q=await supabaseClient.from('reservations').delete().eq('id',id);if(q.error)throw q.error;toast('Reserva apagada.');await loadAdminReservations()}
+      catch(e){console.error('Apagar reserva:',e);toast('Não foi possível apagar. Verifique as permissões.');b.disabled=false;b.textContent='Apagar'}
+    })});
+  }
+  async function loadAdminReservations(){
+    var host=$('#adm-res-list');if(!host||!supabaseClient||!adminReady)return;
+    try{
+      var r=await supabaseClient.from('reservations').select('*').order('created_at',{ascending:false});
+      if(r.error)throw r.error;
+      adminReservationsCache=r.data||[];renderReservationCards();
+      var count=$('#adm-res-count');if(count)count.textContent=adminReservationsCache.length;
+    }catch(e){console.error('Carregar reservas:',e);host.innerHTML='<div class="msg err">Não foi possível carregar as reservas. Confirme se a política SELECT permite a consulta pelo administrador.</div>'}
+  }
+  function startAdminReservationsRefresh(){
+    if(adminReservationsTimer)clearInterval(adminReservationsTimer);
+    loadAdminReservations();
+    adminReservationsTimer=setInterval(function(){if(adminReady&&location.hash==='#admin')loadAdminReservations();else{clearInterval(adminReservationsTimer);adminReservationsTimer=null}},20000);
+  }
   function renderAdmin(){
     $('#adm-gate').hidden=adminOpen&&adminReady;
     $('#adm-app').hidden=!(adminOpen&&adminReady);
@@ -953,6 +1003,7 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
 
     var h='<div class="adm-head"><div><span class="eyebrow">Área administrativa</span><h2>Painel de gestão</h2></div><div><span class="msg">Sessão protegida pelo Supabase Auth.</span> <button class="btn btn-line btn-sm" id="adm-logout" type="button">Sair</button></div></div>';
     h+='<div class="stats"><div class="stat"><small>Visitas</small><b id="adm-visits-count">—</b></div><div class="stat"><small>Reservas</small><b id="adm-res-count">—</b></div><div class="stat"><small>Serviços disponíveis</small><b>3</b></div></div>';
+    h+='<div class="panel" style="margin-bottom:1.2rem"><div class="res-admin-top"><div><h3>Gestão de reservas</h3><p class="empty">Consulte os pedidos, actualize o estado ou contacte o cliente.</p></div><div class="res-admin-actions"><select id="adm-res-filter" aria-label="Filtrar reservas"><option value="todas">Todas as reservas</option><option value="pendente">Pendentes</option><option value="confirmada">Confirmadas</option><option value="cancelada">Canceladas</option></select><button class="btn btn-line btn-sm" id="adm-res-refresh" type="button">Actualizar lista</button></div></div><div id="adm-res-list" class="res-admin-list"><p class="empty">A carregar reservas...</p></div><p class="empty" style="margin-top:.7rem">A lista actualiza automaticamente a cada 20 segundos enquanto o painel estiver aberto.</p></div>';
     h+='<div class="grid2"><div class="panel"><h3>Visitas</h3><p class="empty">Os registos de visita são anónimos. Nomes da Área de clientes não são guardados.</p></div><div class="panel"><h3>Privacidade</h3><p class="empty">Os dados de reservas ficam protegidos por RLS e só administradores autorizados podem consultá-los.</p></div></div>';
     h+='<div class="grid2"><div class="panel"><h3>Gestão de preços</h3><form class="edit" id="f-prices">'+prices.map(function(p,i){return '<label for="pr'+i+'">'+esc(p.l)+'<input id="pr'+i+'" type="number" min="0" step="100" value="'+p.p+'"></label>'}).join('')+'<button class="btn btn-dark" type="submit" style="justify-content:center">Guardar preços</button></form></div>';
     h+='<div class="panel"><h3>Informações do website</h3><form class="edit" id="f-info"><label for="i-tel">Telefone<input id="i-tel" value="'+esc(info.tel)+'" placeholder="+244 ..."></label><label for="i-wa">WhatsApp<input id="i-wa" value="'+esc(info.wa)+'" placeholder="+244 ..."></label><label for="i-ig">Instagram<input id="i-ig" value="'+esc(info.ig)+'" placeholder="@kimbo"></label><label for="i-fb">Facebook<input id="i-fb" value="'+esc(info.fb)+'" placeholder="facebook.com/kimbo"></label><button class="btn btn-dark" type="submit" style="justify-content:center">Guardar informações</button></form></div></div>';
@@ -960,7 +1011,11 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
     h+=svcPhotoPanel();
     h+='<div class="panel" style="margin-bottom:1.2rem"><h3>Gestão de fotografias</h3><form class="edit" id="f-photo" style="margin-bottom:1.4rem"><label for="ph-file" style="grid-template-columns:1fr">Escolher fotografias<input id="ph-file" type="file" accept="image/*" multiple></label><label for="ph-cap" style="grid-template-columns:1fr">Legenda (opcional)<input id="ph-cap" placeholder="Ex.: Festa de aniversário"></label><div class="msg err" id="ph-msg" hidden></div><button class="btn btn-dark" type="submit" style="justify-content:center">Adicionar à galeria</button></form>'+(extras.length?'<h3 style="font-size:1.2rem">Fotografias adicionadas ('+extras.length+')</h3><div class="photos">'+extras.map(function(e){return '<figure><div class="scene sc-deck"><img src="'+e.src+'" alt="'+attr(e.t)+'"></div><small>'+esc(e.t)+'</small><div class="b"><button class="btn btn-line btn-sm" data-rmx="'+e.id+'" type="button">Remover</button><label class="btn btn-line btn-sm" style="cursor:pointer">Trocar<input type="file" accept="image/*" hidden data-swapx="'+e.id+'"></label></div></figure>'}).join('')+'</div>':'<p class="empty">Ainda não adicionou fotografias. As que escolher aparecem na galeria do site.</p>')+'<h3 style="font-size:1.2rem;margin-top:1.4rem">Fotografias do site (Trocar muda a imagem em todo o site)</h3><div class="photos">'+tiles.map(function(t){return '<figure><div class="scene '+t.c+'">'+art(t)+'</div><small>'+esc(t.t)+'</small><div class="b"><label class="btn btn-line btn-sm" style="cursor:pointer">Trocar<input type="file" accept="image/*" hidden data-swap="'+t.k+'"></label>'+(imgs[t.k]?'<button class="btn btn-line btn-sm" data-rst="'+t.k+'" type="button">Repor</button>':'')+'</div></figure>'}).join('')+'</div><p class="empty" style="margin-top:.8rem">Pré-visualização: as fotografias adicionadas ficam guardadas só neste navegador. Para partilhar entre dispositivos é preciso um servidor (Supabase Storage).</p></div>';
     var app=$('#adm-app');app.innerHTML=h;
+    $('#adm-res-filter').addEventListener('change',renderReservationCards);
+    $('#adm-res-refresh').addEventListener('click',loadAdminReservations);
+    startAdminReservationsRefresh();
     $('#adm-logout').addEventListener('click',async function(){
+      if(adminReservationsTimer){clearInterval(adminReservationsTimer);adminReservationsTimer=null;}
       if(supabaseClient)await supabaseClient.auth.signOut();
       adminOpen=false;adminReady=false;adminUser=null;renderAdmin();
       location.hash='acesso';
