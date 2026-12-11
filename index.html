@@ -1015,8 +1015,58 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
   function startAdminReservationsRefresh(){
     if(adminReservationsTimer)clearInterval(adminReservationsTimer);
     loadAdminReservations();
-    adminReservationsTimer=setInterval(function(){if(adminReady&&location.hash==='#admin')loadAdminReservations();else{clearInterval(adminReservationsTimer);adminReservationsTimer=null}},20000);
+    adminReservationsTimer=setInterval(function(){if(adminReady&&location.hash==='#admin'){loadAdminReservations();loadAdminVisitors()}else{clearInterval(adminReservationsTimer);adminReservationsTimer=null}},20000);
   }
+  var adminVisitorsCache=[];
+  function visitorDate(v){
+    if(!v)return 'Data não disponível';
+    var d=new Date(v);
+    if(isNaN(d.getTime()))return 'Data não disponível';
+    return d.toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  }
+  function renderAdminVisitors(){
+    var host=$('#adm-visitors-list');if(!host)return;
+    if(!adminVisitorsCache.length){host.innerHTML='<p class="empty">Ainda não existem visitas registadas.</p>';return}
+    host.innerHTML=adminVisitorsCache.map(function(v,i){
+      return '<article class="res-admin-card" data-visitor-id="'+attr(String(v.id))+'"><div class="res-admin-top"><h4>Visitante '+(adminVisitorsCache.length-i)+'</h4><span class="pill p">'+esc(visitorDate(v.created_at))+'</span></div><div class="res-admin-actions"><button class="btn btn-line btn-sm" type="button" data-visitor-delete>Apagar visita</button></div></article>';
+    }).join('');
+    $$('[data-visitor-delete]',host).forEach(function(b){b.addEventListener('click',async function(){
+      var card=b.closest('[data-visitor-id]'),id=card.getAttribute('data-visitor-id');
+      if(!confirm('Apagar este registo de visita?'))return;
+      b.disabled=true;b.textContent='A apagar...';
+      try{
+        var q=await supabaseClient.from('visitors').delete().eq('id',id);
+        if(q.error)throw q.error;
+        toast('Registo de visita apagado.');await loadAdminVisitors();
+      }catch(e){console.error('Apagar visita:',e);toast('Não foi possível apagar. Verifique as permissões da tabela visitors.');b.disabled=false;b.textContent='Apagar visita'}
+    })});
+  }
+  async function loadAdminVisitors(){
+    var host=$('#adm-visitors-list');if(!host||!supabaseClient||!adminReady)return;
+    try{
+      var r=await supabaseClient.from('visitors').select('id,created_at').order('created_at',{ascending:false});
+      if(r.error)throw r.error;
+      adminVisitorsCache=r.data||[];renderAdminVisitors();
+      var count=$('#adm-visits-count');if(count)count.textContent=adminVisitorsCache.length;
+    }catch(e){console.error('Carregar visitas:',e);host.innerHTML='<div class="msg err">Não foi possível carregar as visitas. Verifique a política SELECT da tabela visitors.</div>'}
+  }
+  async function deleteAllAdminVisitors(button){
+    var total=adminVisitorsCache.length;
+    if(!total){toast('Não existem visitas para apagar.');return}
+    if(!confirm('ATENÇÃO: vai apagar todos os '+total+' registos de visitas. Esta acção não pode ser desfeita. Deseja continuar?'))return;
+    if(!confirm('Confirma definitivamente a eliminação de todos os registos de visitas?'))return;
+    button.disabled=true;button.textContent='A apagar todas...';
+    try{
+      var q=await supabaseClient.from('visitors').delete().not('id','is',null);
+      if(q.error)throw q.error;
+      adminVisitorsCache=[];renderAdminVisitors();
+      var count=$('#adm-visits-count');if(count)count.textContent='0';
+      toast('Todos os registos de visitas foram apagados.');
+      await loadAdminVisitors();
+    }catch(e){console.error('Apagar todas as visitas:',e);toast('Não foi possível apagar todas as visitas. Verifique as permissões DELETE e a política RLS.')}
+    finally{button.disabled=false;button.textContent='Apagar todas as visitas'}
+  }
+
   function renderAdmin(){
     $('#adm-gate').hidden=adminOpen&&adminReady;
     $('#adm-app').hidden=!(adminOpen&&adminReady);
@@ -1025,7 +1075,7 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
     var h='<div class="adm-head"><div><span class="eyebrow">Área administrativa</span><h2>Painel de gestão</h2></div><div><span class="msg">Sessão protegida pelo Supabase Auth.</span> <button class="btn btn-line btn-sm" id="adm-logout" type="button">Sair</button></div></div>';
     h+='<div class="stats"><div class="stat"><small>Visitas</small><b id="adm-visits-count">—</b></div><div class="stat"><small>Reservas</small><b id="adm-res-count">—</b></div><div class="stat"><small>Serviços disponíveis</small><b>3</b></div></div>';
     h+='<div class="panel" style="margin-bottom:1.2rem"><div class="res-admin-top"><div><h3>Gestão de reservas</h3><p class="empty">Consulte os pedidos, actualize o estado ou contacte o cliente.</p></div><div class="res-admin-actions"><select id="adm-res-filter" aria-label="Filtrar reservas"><option value="todas">Todas as reservas</option><option value="pendente">Pendentes</option><option value="confirmada">Confirmadas</option><option value="cancelada">Canceladas</option></select><button class="btn btn-line btn-sm" id="adm-res-refresh" type="button">Actualizar lista</button><button class="btn btn-line btn-sm" id="adm-res-delete-all" type="button">Apagar todas as reservas</button></div></div><div id="adm-res-list" class="res-admin-list"><p class="empty">A carregar reservas...</p></div><p class="empty" style="margin-top:.7rem">A lista actualiza automaticamente a cada 20 segundos enquanto o painel estiver aberto.</p></div>';
-    h+='<div class="grid2"><div class="panel"><h3>Visitas</h3><p class="empty">Os registos de visita são anónimos. Nomes da Área de clientes não são guardados.</p></div><div class="panel"><h3>Privacidade</h3><p class="empty">Os dados de reservas ficam protegidos por RLS e só administradores autorizados podem consultá-los.</p></div></div>';
+    h+='<div class="panel" style="margin-bottom:1.2rem"><div class="res-admin-top"><div><h3>Gestão de visitas</h3><p class="empty">Os registos são anónimos: o site não guarda nomes nem contactos dos visitantes. Aqui pode consultar a data e hora e apagar registos.</p></div><div class="res-admin-actions"><button class="btn btn-line btn-sm" id="adm-visitors-refresh" type="button">Actualizar visitas</button><button class="btn btn-line btn-sm" id="adm-visitors-delete-all" type="button">Apagar todas as visitas</button></div></div><div id="adm-visitors-list" class="res-admin-list"><p class="empty">A carregar visitas...</p></div><p class="empty" style="margin-top:.7rem">A lista actualiza automaticamente a cada 20 segundos enquanto o painel estiver aberto.</p></div><div class="panel" style="margin-bottom:1.2rem"><h3>Privacidade</h3><p class="empty">Os dados de reservas e os registos de visitas ficam protegidos por permissões do Supabase. Só administradores autorizados podem consultar e apagar estes registos.</p></div>';
     h+='<div class="grid2"><div class="panel"><h3>Gestão de preços</h3><form class="edit" id="f-prices">'+prices.map(function(p,i){return '<label for="pr'+i+'">'+esc(p.l)+'<input id="pr'+i+'" type="number" min="0" step="100" value="'+p.p+'"></label>'}).join('')+'<button class="btn btn-dark" type="submit" style="justify-content:center">Guardar preços</button></form></div>';
     h+='<div class="panel"><h3>Informações do website</h3><form class="edit" id="f-info"><label for="i-tel">Telefone<input id="i-tel" value="'+esc(info.tel)+'" placeholder="+244 ..."></label><label for="i-wa">WhatsApp<input id="i-wa" value="'+esc(info.wa)+'" placeholder="+244 ..."></label><label for="i-ig">Instagram<input id="i-ig" value="'+esc(info.ig)+'" placeholder="@kimbo"></label><label for="i-fb">Facebook<input id="i-fb" value="'+esc(info.fb)+'" placeholder="facebook.com/kimbo"></label><button class="btn btn-dark" type="submit" style="justify-content:center">Guardar informações</button></form></div></div>';
     h+=textPanel();
@@ -1035,7 +1085,10 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
     $('#adm-res-filter').addEventListener('change',renderReservationCards);
     $('#adm-res-refresh').addEventListener('click',loadAdminReservations);
     $('#adm-res-delete-all').addEventListener('click',function(){deleteAllAdminReservations(this)});
+    $('#adm-visitors-refresh').addEventListener('click',loadAdminVisitors);
+    $('#adm-visitors-delete-all').addEventListener('click',function(){deleteAllAdminVisitors(this)});
     startAdminReservationsRefresh();
+    loadAdminVisitors();
     $('#adm-logout').addEventListener('click',async function(){
       if(adminReservationsTimer){clearInterval(adminReservationsTimer);adminReservationsTimer=null;}
       if(supabaseClient)await supabaseClient.auth.signOut();
