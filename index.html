@@ -728,7 +728,7 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
     $('#gal-full').innerHTML='<div class="gal-nav" role="navigation" aria-label="Áreas da galeria">'+nav+'</div>'+h;
   }
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-gal-go]');if(!b)return;var t=document.getElementById('gal-'+b.getAttribute('data-gal-go'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
-  function saveExtras(list){extras=list;mem.extras=list;try{localStorage.setItem('kimbo.extras',JSON.stringify(list));return true}catch(e){return false}}
+  function saveExtras(list){extras=list;mem.extras=list;try{localStorage.setItem('kimbo.extras',JSON.stringify(list))}catch(e){}cloudPersist();return true}
   function shrink(file,mx,q){return new Promise(function(res){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,(mx||1200)/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);try{res(c.toDataURL('image/jpeg',q||0.8))}catch(e){res(null)}};im.onerror=function(){res(null)};im.src=r.result};r.onerror=function(){res(null)};r.readAsDataURL(file)})}
   renderGallery();
 
@@ -993,16 +993,16 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
         toast(ok?added.length+' fotografia(s) adicionada(s) à galeria.':'Adicionada, mas o navegador está cheio e não vai guardar ao fechar.');
       });
     });
-    $('#f-prices').addEventListener('submit',function(e){e.preventDefault();prices.forEach(function(p,i){var v=parseInt($('#pr'+i).value,10);if(!isNaN(v)&&v>=0)p.p=v});store.set('prices',prices);renderPrices();toast('Preços atualizados no site.')});
-    $('#f-info').addEventListener('submit',function(e){e.preventDefault();info={tel:$('#i-tel').value.trim(),wa:$('#i-wa').value.trim(),ig:$('#i-ig').value.trim(),fb:$('#i-fb').value.trim()};store.set('info',info);renderContacts();toast('Informações atualizadas no site.')});
+    $('#f-prices').addEventListener('submit',function(e){e.preventDefault();prices.forEach(function(p,i){var v=parseInt($('#pr'+i).value,10);if(!isNaN(v)&&v>=0)p.p=v});store.set('prices',prices);renderPrices();cloudPersist();toast('Preços guardados; a sincronizar com todos os dispositivos...')});
+    $('#f-info').addEventListener('submit',function(e){e.preventDefault();info={tel:$('#i-tel').value.trim(),wa:$('#i-wa').value.trim(),ig:$('#i-ig').value.trim(),fb:$('#i-fb').value.trim()};store.set('info',info);renderContacts();cloudPersist();toast('Informações guardadas; a sincronizar com todos os dispositivos...')});
   }
 
   /* Edição: fotografias e textos */
   var imgs=store.get('imgs',{});
   function saveImgs(){try{localStorage.setItem('kimbo.imgs',JSON.stringify(imgs));return true}catch(e){return false}}
   function refreshImgs(){$$('img[data-src-img]').forEach(function(i){i.src=IMG[i.getAttribute('data-src-img')]});tiles.forEach(function(t){if(t.k)t.img=IMG[t.k]});renderGallery()}
-  function swapSite(k,file){shrink(file).then(function(src){if(!src){toast('Não foi possível ler a fotografia. Use JPG ou PNG.');return}IMG[k]=src;imgs[k]=src;mem.imgs=imgs;var ok=saveImgs();refreshImgs();renderAdmin();toast(ok?'Fotografia trocada em todo o site.':'Trocada, mas o navegador está cheio e não vai guardar ao fechar.')})}
-  function resetSite(k){IMG[k]=ORIG[k];delete imgs[k];mem.imgs=imgs;saveImgs();refreshImgs();renderAdmin();toast('Fotografia original reposta.')}
+  function swapSite(k,file){shrink(file).then(function(src){if(!src){toast('Não foi possível ler a fotografia. Use JPG ou PNG.');return}IMG[k]=src;imgs[k]=src;mem.imgs=imgs;saveImgs();refreshImgs();cloudPersist();renderAdmin();toast('Fotografia guardada; a sincronizar com todos os dispositivos...')})}
+  function resetSite(k){IMG[k]=ORIG[k];delete imgs[k];mem.imgs=imgs;saveImgs();refreshImgs();cloudPersist();renderAdmin();toast('Fotografia original reposta e a sincronizar...')}
   function swapExtra(id,file){shrink(file).then(function(src){if(!src){toast('Não foi possível ler a fotografia.');return}saveExtras(extras.map(function(x){return x.id===id?{id:x.id,src:src,t:x.t}:x}));renderGallery();renderAdmin();toast('Fotografia trocada.')})}
 
   var texts=store.get('texts',{});
@@ -1033,15 +1033,81 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
     $$('[data-swap]',app).forEach(function(i){i.addEventListener('change',function(){if(i.files[0])swapSite(i.getAttribute('data-swap'),i.files[0])})});
     $$('[data-swapx]',app).forEach(function(i){i.addEventListener('change',function(){if(i.files[0])swapExtra(i.getAttribute('data-swapx'),i.files[0])})});
     $$('[data-rst]',app).forEach(function(b){b.addEventListener('click',function(){resetSite(b.getAttribute('data-rst'))})});
-    $('#f-texts').addEventListener('submit',function(e){e.preventDefault();var n={};textFields.forEach(function(f){var v=$('#tx-'+f.id).value.trim();if(v&&v!==f.def)n[f.id]=v;setText(f,v||f.def)});texts=n;store.set('texts',texts);toast('Textos atualizados no site.')});
-    $('#t-reset').addEventListener('click',function(){texts={};store.set('texts',texts);textFields.forEach(function(f){setText(f,f.def)});renderAdmin();toast('Textos originais repostos.')});
+    $('#f-texts').addEventListener('submit',function(e){e.preventDefault();var n={};textFields.forEach(function(f){var v=$('#tx-'+f.id).value.trim();if(v&&v!==f.def)n[f.id]=v;setText(f,v||f.def)});texts=n;store.set('texts',texts);cloudPersist();toast('Textos guardados; a sincronizar com todos os dispositivos...')});
+    $('#t-reset').addEventListener('click',function(){texts={};store.set('texts',texts);textFields.forEach(function(f){setText(f,f.def)});cloudPersist();renderAdmin();toast('Textos originais repostos e a sincronizar...')});
   }
 
   /* Fotografias dos serviços (várias por serviço) */
   var svp=store.get('svp',{});
   var svNames={piscina:'Piscina',bar:'Bar',salao:'Salão de festas'};
   Object.keys(svNames).forEach(function(k){if(!svp[k])svp[k]=[]});
-  function saveSvp(){mem.svp=svp;try{localStorage.setItem('kimbo.svp',JSON.stringify(svp));return true}catch(e){return false}}
+  function saveSvp(){mem.svp=svp;try{localStorage.setItem('kimbo.svp',JSON.stringify(svp))}catch(e){}cloudPersist();return true}
+
+  /* Conteúdo partilhado do KIMBO: Supabase Database + Storage + Realtime */
+  var cloudChannel=null,cloudSaving=false,cloudAgain=false;
+  function isDataImage(v){return typeof v==='string'&&v.indexOf('data:image/')===0}
+  async function cloudImageUrl(value,folder){
+    if(!isDataImage(value))return value;
+    var blob=await fetch(value).then(function(r){return r.blob()});
+    var ext=(blob.type||'image/jpeg').indexOf('png')>=0?'png':'jpg';
+    var path=folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+    var up=await supabaseClient.storage.from('kimbo-media').upload(path,blob,{contentType:blob.type||'image/jpeg',upsert:false});
+    if(up.error)throw up.error;
+    return supabaseClient.storage.from('kimbo-media').getPublicUrl(path).data.publicUrl;
+  }
+  async function cloudPrepareContent(){
+    var ci={},ce=[],cs={};
+    for(var k in imgs)ci[k]=await cloudImageUrl(imgs[k],'site');
+    for(var i=0;i<extras.length;i++)ce.push(Object.assign({},extras[i],{src:await cloudImageUrl(extras[i].src,'gallery')}));
+    for(var sk in svp){cs[sk]=[];for(var j=0;j<svp[sk].length;j++)cs[sk].push(Object.assign({},svp[sk][j],{src:await cloudImageUrl(svp[sk][j].src,'services/'+sk)}))}
+    return {prices:prices,info:info,texts:texts,imgs:ci,extras:ce,svp:cs};
+  }
+  async function cloudPersist(){
+    if(!supabaseClient)return;
+    if(cloudSaving){cloudAgain=true;return}
+    cloudSaving=true;
+    try{
+      var payload=await cloudPrepareContent();
+      var result=await supabaseClient.from('site_content').upsert({id:'main',content:payload,updated_at:new Date().toISOString()},{onConflict:'id'});
+      if(result.error)throw result.error;
+      /* Trocar os dados locais pelas URLs permanentes do Storage. */
+      imgs=payload.imgs;extras=payload.extras;svp=payload.svp;
+      for(var imageKey in imgs)if(ORIG[imageKey])IMG[imageKey]=imgs[imageKey];
+      mem.imgs=imgs;mem.extras=extras;mem.svp=svp;
+      try{localStorage.setItem('kimbo.imgs',JSON.stringify(imgs));localStorage.setItem('kimbo.extras',JSON.stringify(extras));localStorage.setItem('kimbo.svp',JSON.stringify(svp))}catch(e){}
+      refreshImgs();renderGallery();renderSvp();
+    }catch(err){console.error('Falha ao sincronizar conteúdo KIMBO:',err);toast('Não foi possível sincronizar. Verifique a ligação e tente novamente.');}
+    finally{cloudSaving=false;if(cloudAgain){cloudAgain=false;cloudPersist()}}
+  }
+  function applyCloudContent(c){
+    if(!c)return;
+    if(Array.isArray(c.prices))prices=c.prices;
+    if(c.info)info=c.info;
+    if(c.texts)texts=c.texts;
+    if(c.imgs){imgs=c.imgs;for(var k in imgs)if(ORIG[k])IMG[k]=imgs[k]}
+    if(Array.isArray(c.extras))extras=c.extras;
+    if(c.svp)svp=c.svp;
+    store.set('prices',prices);store.set('info',info);store.set('texts',texts);
+    mem.imgs=imgs;mem.extras=extras;mem.svp=svp;
+    try{localStorage.setItem('kimbo.imgs',JSON.stringify(imgs));localStorage.setItem('kimbo.extras',JSON.stringify(extras));localStorage.setItem('kimbo.svp',JSON.stringify(svp))}catch(e){}
+    refreshImgs();renderGallery();renderPrices();renderContacts();renderSvp();
+    if(typeof textFields!=='undefined')textFields.forEach(function(f){if(texts[f.id])setText(f,texts[f.id]);else setText(f,f.def||'')});
+    if(adminReady)renderAdmin();
+  }
+  async function startCloudSync(){
+    if(!supabaseClient)return;
+    try{
+      var r=await supabaseClient.from('site_content').select('content').eq('id','main').maybeSingle();
+      if(r.error)throw r.error;
+      if(r.data&&r.data.content)applyCloudContent(r.data.content);
+    }catch(err){console.error('Não foi possível carregar conteúdo do KIMBO:',err)}
+    if(!cloudChannel){
+      cloudChannel=supabaseClient.channel('kimbo-site-content-live')
+        .on('postgres_changes',{event:'*',schema:'public',table:'site_content',filter:'id=eq.main'},function(payload){
+          if(payload.new&&payload.new.content)applyCloudContent(payload.new.content);
+        }).subscribe();
+    }
+  }
   function renderSvp(){Object.keys(svNames).forEach(function(k){var g=$('[data-view=servico-'+k+'] .gallery');if(!g)return;$$('.xtra',g).forEach(function(n){n.remove()});g.insertAdjacentHTML('beforeend',svp[k].map(function(x){return '<figure class="scene sc-deck xtra" style="margin:0"><img src="'+x.src+'" alt="'+attr(x.t)+'" loading="lazy"><span class="tag">'+esc(x.t)+'</span></figure>'}).join(''))})}
   function svcPhotoPanel(){
     return '<div class="panel" style="margin-bottom:1.2rem"><h3>Fotografias dos serviços</h3><p class="empty" style="margin-bottom:1rem">Adicione várias fotografias de cada serviço de uma só vez. Elas aparecem na página própria do serviço, junto às que já existem.</p>'+Object.keys(svNames).map(function(k){var n=svNames[k],l=svp[k];
@@ -1181,7 +1247,7 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
   function floatAll(){$$('[data-view=inicio] .hero h1,[data-view=inicio] .hero .sub,[data-view=inicio] .head .eyebrow,[data-view=inicio] .head h2,[data-view=inicio] .head .lead,[data-view=inicio] .card h3,[data-view=inicio] .card .body p').forEach(floaty)}
   function svcTab(k){['piscina','bar','salao'].forEach(function(s){var pn=$('[data-panel="'+s+'"]'),t=$('#tab-'+s);if(pn)pn.hidden=s!==k;if(t){t.setAttribute('aria-selected',s===k?'true':'false');t.tabIndex=s===k?0:-1}})}
   (function(){var ks=['piscina','bar','salao'];$$('.tabs [data-tab]').forEach(function(b){b.addEventListener('click',function(){svcTab(b.dataset.tab)});b.addEventListener('keydown',function(e){var i=ks.indexOf(b.dataset.tab),n=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:-1;if(n<0||n>2)return;e.preventDefault();svcTab(ks[n]);$('#tab-'+ks[n]).focus()})});svcTab('piscina')})();
-  initTexts();floatAll();renderSvp();renderPrices();renderContacts();route();
+  initTexts();floatAll();renderSvp();renderPrices();renderContacts();route();startCloudSync();
 })();
 </script>
 
