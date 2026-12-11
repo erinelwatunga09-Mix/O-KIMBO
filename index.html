@@ -1028,7 +1028,7 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
     var host=$('#adm-visitors-list');if(!host)return;
     if(!adminVisitorsCache.length){host.innerHTML='<p class="empty">Ainda não existem visitas registadas.</p>';return}
     host.innerHTML=adminVisitorsCache.map(function(v,i){
-      return '<article class="res-admin-card" data-visitor-id="'+attr(String(v.id))+'"><div class="res-admin-top"><h4>Visitante '+(adminVisitorsCache.length-i)+'</h4><span class="pill p">'+esc(visitorDate(v.created_at))+'</span></div><div class="res-admin-actions"><button class="btn btn-line btn-sm" type="button" data-visitor-delete>Apagar visita</button></div></article>';
+      return '<article class="res-admin-card" data-visitor-id="'+attr(String(v.id))+'"><div class="res-admin-top"><h4>Visitante '+(adminVisitorsCache.length-i)+'</h4><span class="pill p">'+esc(visitorDate(v.visited_at))+'</span></div><div class="res-admin-actions"><button class="btn btn-line btn-sm" type="button" data-visitor-delete>Apagar visita</button></div></article>';
     }).join('');
     $$('[data-visitor-delete]',host).forEach(function(b){b.addEventListener('click',async function(){
       var card=b.closest('[data-visitor-id]'),id=card.getAttribute('data-visitor-id');
@@ -1044,7 +1044,7 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
   async function loadAdminVisitors(){
     var host=$('#adm-visitors-list');if(!host||!supabaseClient||!adminReady)return;
     try{
-      var r=await supabaseClient.from('visitors').select('id,created_at').order('created_at',{ascending:false});
+      var r=await supabaseClient.from('visitors').select('id,visited_at').order('visited_at',{ascending:false});
       if(r.error)throw r.error;
       adminVisitorsCache=r.data||[];renderAdminVisitors();
       var count=$('#adm-visits-count');if(count)count.textContent=adminVisitorsCache.length;
