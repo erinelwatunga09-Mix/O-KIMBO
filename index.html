@@ -241,6 +241,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--lagoon);
 .ico svg{width:20px;height:20px}
 .rows small{display:block;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-d)}
 .rows span.ph{color:var(--muted);font-style:italic}
+.location-panel{display:grid;gap:1rem}
+.location-map{width:100%;height:340px;border:0;border-radius:16px;display:block;background:var(--foam)}
+.location-actions{display:flex;gap:.65rem;flex-wrap:wrap}
+.location-actions .btn{justify-content:center}
+@media(max-width:600px){.location-map{height:280px}.location-actions .btn{flex:1 1 100%}}
 
 /* Entrar */
 .enter{min-height:62vh;display:grid;place-items:center;padding-top:3rem;padding-bottom:3rem}
@@ -763,8 +768,13 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
   function waLink(m,l){var d=(info.wa||'').replace(/\D/g,'');if(!d)return '';if(d.length===9)d='244'+d;return '<a class="btn btn-gold" href="https://wa.me/'+d+'?text='+encodeURIComponent(m)+'" target="_blank" rel="noopener">'+(l||'Falar no WhatsApp')+'</a>'}
   function waBtn(){var d=(info.wa||'').replace(/\D/g,'');if(!d)return '';if(d.length===9)d='244'+d;return '<a class="btn btn-gold" style="margin-top:1.4rem" href="https://wa.me/'+d+'" target="_blank" rel="noopener">Falar no WhatsApp</a>'}
   function contactHTML(withForm){
-    var a='<div class="panel"><h3>Onde estamos</h3><div class="rows">'+row('pin','Localização','Bié, Angola')+row('phone','Telefone',info.tel)+row('chat','WhatsApp',info.wa)+row('share','Redes sociais',[info.ig,info.fb].filter(Boolean).join(' · '))+'</div>'+waBtn()+'</div>';
-    return a;
+    var lat='-12.4304016',lng='16.924843';
+    var mapUrl='https://www.google.com/maps/search/?api=1&query='+lat+'%2C'+lng;
+    var directionsUrl='https://www.google.com/maps/dir/?api=1&destination='+lat+'%2C'+lng;
+    var shareUrl='https://wa.me/?text='+encodeURIComponent('Encontre o KIMBO no Google Maps: '+mapUrl);
+    var details='<div class="panel"><h3>Onde estamos</h3><div class="rows">'+row('pin','Localização','RESTAURANTE LODGE O KIMBO — Kuito, Bié, Angola')+row('phone','Telefone',info.tel)+row('chat','WhatsApp',info.wa)+row('share','Redes sociais',[info.ig,info.fb].filter(Boolean).join(' · '))+'</div>'+waBtn()+'</div>';
+    var map='<div class="panel location-panel"><div><h3>Como chegar</h3><p class="empty" style="margin:.45rem 0 0">Consulte a localização do KIMBO no mapa e trace a sua rota.</p></div><iframe class="location-map" title="Mapa de localização do KIMBO" src="https://maps.google.com/maps?q='+lat+','+lng+'&z=17&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe><div class="location-actions"><a class="btn btn-dark" href="'+directionsUrl+'" target="_blank" rel="noopener">Obter direcções</a><a class="btn btn-gold" href="'+shareUrl+'" target="_blank" rel="noopener">Partilhar localização</a></div></div>';
+    return details+map;
   }
   function renderContacts(){
     $$('.wa-slot').forEach(function(s){s.innerHTML=waLink(s.dataset.msg)});
