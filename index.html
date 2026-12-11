@@ -178,6 +178,7 @@ section.block{padding-top:4.5rem;padding-bottom:4.5rem}
 .gal-area{scroll-margin-top:6rem;margin-bottom:2.8rem}
 .gal-area h3{font-family:var(--display);font-size:1.7rem;color:var(--deep);margin:0 0 1rem;display:flex;align-items:baseline;gap:.7rem;border-bottom:1px solid rgba(7,53,40,.14);padding-bottom:.6rem}
 .gal-area h3 small{font-family:inherit;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-d);font-weight:500}
+.gallery video{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;background:#071b16}.gallery .video-card{overflow:hidden}.gallery .video-card video{aspect-ratio:4/3}.video-admin-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.8rem}.video-admin-list video{width:100%;aspect-ratio:16/9;object-fit:cover;background:#071b16;border-radius:10px}
 .note{margin-top:1.2rem;font-size:.88rem;color:var(--muted);border:1px dashed var(--line);padding:.7rem 1rem;border-radius:12px;background:var(--paper)}
 
 /* Serviços */
@@ -206,9 +207,18 @@ section.block{padding-top:4.5rem;padding-bottom:4.5rem}
 .sv-more{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1rem}
 
 .gallery figure img{cursor:zoom-in}
-.lb{position:fixed;inset:0;z-index:60;background:rgba(7,53,40,.93);display:grid;place-items:center;padding:1rem;cursor:zoom-out}
-.lb img{max-width:100%;max-height:86vh;border-radius:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
-.lb button{position:absolute;top:calc(1rem + env(safe-area-inset-top,0px));right:1rem}
+.lb{position:fixed;inset:0;z-index:1000;background:rgba(3,22,18,.96);display:flex;align-items:center;justify-content:center;padding:4.5rem 4.5rem 6rem;overscroll-behavior:contain}
+.lb-stage{width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y;}
+.lb-stage img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:10px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);transform:scale(1);transform-origin:center;touch-action:none;user-select:none;-webkit-user-drag:none}
+.lb-control{position:absolute;display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.13);color:#fff;border-radius:50%;width:46px;height:46px;font-size:1.65rem;line-height:1;cursor:pointer;backdrop-filter:blur(8px)}
+.lb-close{top:calc(1rem + env(safe-area-inset-top,0px));right:1rem;border-radius:999px;width:auto;height:auto;padding:.65rem 1rem;font-size:.9rem}
+.lb-prev{left:1rem;top:50%;transform:translateY(-50%)}.lb-next{right:1rem;top:50%;transform:translateY(-50%)}
+.lb-info{position:absolute;left:1rem;right:1rem;bottom:calc(.8rem + env(safe-area-inset-bottom,0px));display:grid;justify-items:center;gap:.3rem;color:#fff;text-align:center;pointer-events:none}
+.lb-count{font-size:.82rem;letter-spacing:.12em;color:#d6e8e2}.lb-caption{font-size:.98rem;max-width:75ch;overflow-wrap:anywhere}
+.lb-zoom{position:absolute;left:1rem;top:calc(1rem + env(safe-area-inset-top,0px));display:flex;gap:.4rem}
+.lb-zoom .lb-control{position:static;width:38px;height:38px;font-size:1.2rem}
+.lb-control:focus-visible{outline:3px solid #C8A24A;outline-offset:3px}
+@media(max-width:600px){.lb{padding:4.5rem .35rem 6.5rem}.lb-prev{left:.45rem}.lb-next{right:.45rem}.lb-control.lb-prev,.lb-control.lb-next{width:38px;height:38px;background:rgba(0,0,0,.35)}.lb-stage img{max-width:100%;max-height:100%}.lb-caption{font-size:.88rem}}
 
 
 .blocked-date-list{display:grid;gap:.65rem;margin-top:1rem}.blocked-date-item{display:flex;justify-content:space-between;align-items:center;gap:.7rem;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;background:#fff}.blocked-date-item strong{color:var(--deep)}.blocked-date-item small{display:block;color:var(--muted)}.blocked-date-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem;align-items:end}.blocked-date-form button{min-height:48px}.res-note.blocked{color:#8A2A1A;background:#FCE8E4;border:1px solid #f1c9c1;border-radius:10px;padding:.65rem .85rem}
@@ -496,7 +506,7 @@ footer small{display:block;opacity:.75;margin-top:.3rem}
   <div class="wrap block">
     <div class="head"><span class="eyebrow">Galeria</span><h1 style="font-size:clamp(2.4rem,6vw,4rem)">O ambiente KIMBO</h1></div>
     <div id="gal-full"></div>
-    <p class="note">Piscina, bar e salão de festas com fotografias reais.</p>
+    <p class="note">Explore fotografias e vídeos da Piscina, do Bar, do Salão de festas e dos Eventos.</p>
   </div>
 </div>
 
@@ -717,18 +727,21 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
   function attr(s){return esc(s).replace(/"/g,'&quot;')}
   function art(t){return t.img?'<img src="'+t.img+'" alt="'+attr(t.t)+'"'+((t.pos||t.fit)?' style="'+(t.pos?'object-position:'+t.pos+';':'')+(t.fit?'object-fit:contain':'')+'"':'')+' loading="lazy">':'<svg class="fig">'+t.f+'</svg>'}
   var extras=store.get('extras',[]);
-  function toTile(e){return {c:'sc-deck',t:e.t,img:e.src}}
+  var videos=store.get('videos',[]);
+  function toTile(e){return {c:'sc-deck',t:e.t,img:e.src,a:e.a}}
   function galleryHTML(list){return list.map(function(t){return '<figure class="scene '+t.c+(t.w?' wide':'')+'" style="margin:0'+(t.bg?';background:'+t.bg:'')+'">'+art(t)+'<span class="tag">'+esc(t.t)+'</span></figure>'}).join('')}
-  var AREAS=[['piscina','Piscina'],['bar','Bar'],['salao','Salão de festas']];
+  var AREAS=[['piscina','Piscina'],['bar','Bar'],['salao','Salão de festas'],['eventos','Eventos']];
   function renderGallery(){
     var all=tiles.concat(extras.map(toTile)),h='',nav='';
-    var secs=AREAS.map(function(a){return {id:a[0],nome:a[1],l:all.filter(function(t){return t.a===a[0]})}});
+    var secs=AREAS.map(function(a){return {id:a[0],nome:a[1],l:all.filter(function(t){return t.a===a[0]}),v:videos.filter(function(v){return v.a===a[0]})}});
     var outras=all.filter(function(t){return !t.a});
-    if(outras.length)secs.push({id:'outras',nome:'Outras fotografias',l:outras});
+    if(outras.length)secs.push({id:'outras',nome:'Outras fotografias',l:outras,v:[]});
     secs.forEach(function(x){
-      if(!x.l.length)return;
+      if(!x.l.length&&!x.v.length)return;
       nav+='<button type="button" class="btn btn-line btn-sm" data-gal-go="'+x.id+'">'+esc(x.nome)+'</button>';
-      h+='<section class="gal-area" id="gal-'+x.id+'"><h3>'+esc(x.nome)+' <small>'+x.l.length+(x.l.length===1?' foto':' fotos')+'</small></h3><div class="gallery">'+galleryHTML(x.l)+'</div></section>';
+      var total=x.l.length+x.v.length;
+      var vh=x.v.map(function(v){return '<figure class="scene video-card" style="margin:0"><video controls playsinline preload="metadata" src="'+attr(v.src)+'"></video><span class="tag">'+esc(v.t||'Vídeo KIMBO')+'</span></figure>'}).join('');
+      h+='<section class="gal-area" id="gal-'+x.id+'"><h3>'+esc(x.nome)+' <small>'+total+(total===1?' conteúdo':' conteúdos')+'</small></h3><div class="gallery">'+galleryHTML(x.l)+vh+'</div></section>';
     });
     $('#gal-full').innerHTML='<div class="gal-nav" role="navigation" aria-label="Áreas da galeria">'+nav+'</div>'+h;
   }
@@ -1133,8 +1146,8 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
     h+='<div class="panel"><h3>Informações do website</h3><form class="edit" id="f-info"><label for="i-tel">Telefone<input id="i-tel" value="'+esc(info.tel)+'" placeholder="+244 ..."></label><label for="i-wa">WhatsApp<input id="i-wa" value="'+esc(info.wa)+'" placeholder="+244 ..."></label><label for="i-ig">Instagram<input id="i-ig" value="'+esc(info.ig)+'" placeholder="@kimbo"></label><label for="i-fb">Facebook<input id="i-fb" value="'+esc(info.fb)+'" placeholder="facebook.com/kimbo"></label><button class="btn btn-dark" type="submit" style="justify-content:center">Guardar informações</button></form></div></div>';
     h+=textPanel();
     h+=svcPhotoPanel();
-    h+='<div class="panel" style="margin-bottom:1.2rem"><h3>Gestão de fotografias</h3><form class="edit" id="f-photo" style="margin-bottom:1.4rem"><label for="ph-file" style="grid-template-columns:1fr">Escolher fotografias<input id="ph-file" type="file" accept="image/*" multiple></label><label for="ph-cap" style="grid-template-columns:1fr">Legenda (opcional)<input id="ph-cap" placeholder="Ex.: Festa de aniversário"></label><div class="msg err" id="ph-msg" hidden></div><button class="btn btn-dark" type="submit" style="justify-content:center">Adicionar à galeria</button></form>'+(extras.length?'<h3 style="font-size:1.2rem">Fotografias adicionadas ('+extras.length+')</h3><div class="photos">'+extras.map(function(e){return '<figure><div class="scene sc-deck"><img src="'+e.src+'" alt="'+attr(e.t)+'"></div><small>'+esc(e.t)+'</small><div class="b"><button class="btn btn-line btn-sm" data-rmx="'+e.id+'" type="button">Remover</button><label class="btn btn-line btn-sm" style="cursor:pointer">Trocar<input type="file" accept="image/*" hidden data-swapx="'+e.id+'"></label></div></figure>'}).join('')+'</div>':'<p class="empty">Ainda não adicionou fotografias. As que escolher aparecem na galeria do site.</p>')+'<h3 style="font-size:1.2rem;margin-top:1.4rem">Fotografias do site (Trocar muda a imagem em todo o site)</h3><div class="photos">'+tiles.map(function(t){return '<figure><div class="scene '+t.c+'">'+art(t)+'</div><small>'+esc(t.t)+'</small><div class="b"><label class="btn btn-line btn-sm" style="cursor:pointer">Trocar<input type="file" accept="image/*" hidden data-swap="'+t.k+'"></label>'+(imgs[t.k]?'<button class="btn btn-line btn-sm" data-rst="'+t.k+'" type="button">Repor</button>':'')+'</div></figure>'}).join('')+'</div><p class="empty" style="margin-top:.8rem">Pré-visualização: as fotografias adicionadas ficam guardadas só neste navegador. Para partilhar entre dispositivos é preciso um servidor (Supabase Storage).</p></div>';
-    var app=$('#adm-app');app.innerHTML=h;
+    h+='<div class="panel" style="margin-bottom:1.2rem"><h3>Gestão de fotografias</h3><form class="edit" id="f-photo" style="margin-bottom:1.4rem"><label for="ph-file" style="grid-template-columns:1fr">Escolher fotografias<input id="ph-file" type="file" accept="image/*" multiple></label><label for="ph-area" style="grid-template-columns:1fr">Sector da galeria<select id="ph-area"><option value="piscina">Piscina</option><option value="bar">Bar</option><option value="salao">Salão de festas</option><option value="eventos">Eventos</option></select></label><label for="ph-cap" style="grid-template-columns:1fr">Legenda (opcional)<input id="ph-cap" placeholder="Ex.: Festa de aniversário"></label><div class="msg err" id="ph-msg" hidden></div><button class="btn btn-dark" type="submit" style="justify-content:center">Adicionar à galeria</button></form>'+(extras.length?'<h3 style="font-size:1.2rem">Fotografias adicionadas ('+extras.length+')</h3><div class="photos">'+extras.map(function(e){return '<figure><div class="scene sc-deck"><img src="'+e.src+'" alt="'+attr(e.t)+'"></div><small>'+esc(e.t)+'</small><div class="b"><button class="btn btn-line btn-sm" data-rmx="'+e.id+'" type="button">Remover</button><label class="btn btn-line btn-sm" style="cursor:pointer">Trocar<input type="file" accept="image/*" hidden data-swapx="'+e.id+'"></label></div></figure>'}).join('')+'</div>':'<p class="empty">Ainda não adicionou fotografias. As que escolher aparecem na galeria do site.</p>')+'<h3 style="font-size:1.2rem;margin-top:1.4rem">Fotografias do site (Trocar muda a imagem em todo o site)</h3><div class="photos">'+tiles.map(function(t){return '<figure><div class="scene '+t.c+'">'+art(t)+'</div><small>'+esc(t.t)+'</small><div class="b"><label class="btn btn-line btn-sm" style="cursor:pointer">Trocar<input type="file" accept="image/*" hidden data-swap="'+t.k+'"></label>'+(imgs[t.k]?'<button class="btn btn-line btn-sm" data-rst="'+t.k+'" type="button">Repor</button>':'')+'</div></figure>'}).join('')+'</div><p class="empty" style="margin-top:.8rem">Pré-visualização: as fotografias adicionadas ficam guardadas só neste navegador. Para partilhar entre dispositivos é preciso um servidor (Supabase Storage).</p></div>';
+    h+='<div class="panel" style="margin-bottom:1.2rem"><h3>Gestão de vídeos da Galeria</h3><p class="empty">Carregue vídeos MP4 do computador (até 45 MB por ficheiro). Cada vídeo ficará no sector escolhido e será apresentado na Galeria pública em todos os dispositivos.</p><form class="edit" id="f-video"><label style="grid-template-columns:1fr">Escolher vídeo MP4<input id="vid-file" type="file" accept="video/mp4,.mp4"></label><label style="grid-template-columns:1fr">Sector<select id="vid-area"><option value="piscina">Piscina</option><option value="bar">Bar</option><option value="salao">Salão de festas</option><option value="eventos">Eventos</option></select></label><label style="grid-template-columns:1fr">Legenda (opcional)<input id="vid-cap" placeholder="Ex.: Ambiente da festa"></label><div class="msg err" id="vid-msg" hidden></div><button class="btn btn-dark" type="submit" style="justify-content:center">Carregar vídeo para a Galeria</button></form>'+(videos.length?'<h3 style="font-size:1.2rem;margin-top:1.2rem">Vídeos publicados ('+videos.length+')</h3><div class="video-admin-list">'+videos.map(function(v){return '<figure><video controls preload="metadata" src="'+attr(v.src)+'"></video><small>'+esc(v.t)+' — '+esc(({piscina:'Piscina',bar:'Bar',salao:'Salão de festas',eventos:'Eventos'})[v.a]||'Eventos')+'</small><button class="btn btn-line btn-sm" type="button" data-vid-rm="'+attr(v.id)+'">Remover vídeo</button></figure>'}).join('')+'</div>':'<p class="empty">Ainda não existem vídeos publicados.</p>')+'</div>';    var app=$('#adm-app');app.innerHTML=h;
     $('#adm-res-filter').addEventListener('change',renderReservationCards);
     $('#adm-res-refresh').addEventListener('click',loadAdminReservations);
     $('#adm-res-delete-all').addEventListener('click',function(){deleteAllAdminReservations(this)});
@@ -1168,16 +1181,34 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
     bindEdit(app);bindSvp(app);
     $$('[data-rmx]',app).forEach(function(b){b.addEventListener('click',function(){saveExtras(extras.filter(function(x){return x.id!==b.dataset.rmx}));renderGallery();renderAdmin();toast('Fotografia removida.')})});
     $('#f-photo').addEventListener('submit',function(e){e.preventDefault();
-      var files=Array.prototype.slice.call($('#ph-file').files||[]),cap=$('#ph-cap').value.trim(),msg=$('#ph-msg');
+      var files=Array.prototype.slice.call($('#ph-file').files||[]),cap=$('#ph-cap').value.trim(),area=$('#ph-area').value,msg=$('#ph-msg');
       if(!files.length){msg.textContent='Escolha pelo menos uma fotografia.';msg.hidden=false;return}
       msg.hidden=true;toast('A processar fotografias...');
       Promise.all(files.map(shrink)).then(function(list){
-        var added=list.filter(Boolean).map(function(src,i){return {id:Date.now()+'-'+i,src:src,t:cap||'Fotografia do KIMBO'}});
+        var added=list.filter(Boolean).map(function(src,i){return {id:Date.now()+'-'+i,src:src,t:cap||'Fotografia do KIMBO',a:area}});
         if(!added.length){toast('Não foi possível ler as fotografias. Use ficheiros JPG ou PNG.');return}
         var ok=saveExtras(added.concat(extras));renderGallery();renderAdmin();
         toast(ok?added.length+' fotografia(s) adicionada(s) à galeria.':'Adicionada, mas o navegador está cheio e não vai guardar ao fechar.');
       });
     });
+    $('#f-video').addEventListener('submit',async function(e){e.preventDefault();
+      var file=$('#vid-file').files[0],msg=$('#vid-msg');
+      if(!file){msg.textContent='Escolha um vídeo MP4.';msg.hidden=false;return}
+      if(file.type!=='video/mp4'&&!/\.mp4$/i.test(file.name)){msg.textContent='Formato não suportado. Escolha um ficheiro MP4.';msg.hidden=false;return}
+      if(file.size>45*1024*1024){msg.textContent='O vídeo ultrapassa 45 MB. Reduza o tamanho antes de carregar.';msg.hidden=false;return}
+      if(!supabaseClient){msg.textContent='A ligação ao Supabase não está disponível.';msg.hidden=false;return}
+      msg.hidden=true;var btn=$('#f-video button[type=submit]');btn.disabled=true;btn.textContent='A carregar vídeo...';
+      try{
+        var area=$('#vid-area').value,cap=$('#vid-cap').value.trim(),id=Date.now()+'-'+Math.random().toString(36).slice(2),path='videos/'+area+'/'+id+'.mp4';
+        var up=await supabaseClient.storage.from('kimbo-media').upload(path,file,{contentType:'video/mp4',upsert:false});
+        if(up.error)throw up.error;
+        var url=supabaseClient.storage.from('kimbo-media').getPublicUrl(path).data.publicUrl;
+        videos=videos.concat([{id:id,path:path,src:url,t:cap||'Vídeo KIMBO',a:area}]);
+        try{localStorage.setItem('kimbo.videos',JSON.stringify(videos))}catch(ignore){}
+        await cloudPersist();renderGallery();renderAdmin();toast('Vídeo publicado na Galeria e sincronizado com o site.');
+      }catch(err){console.error('Erro ao carregar vídeo:',err);msg.textContent='Não foi possível carregar. Confirme as permissões do Storage e se o bucket aceita video/mp4. '+(err.message||'');msg.hidden=false;btn.disabled=false;btn.textContent='Carregar vídeo para a Galeria'}
+    });
+    $$('[data-vid-rm]',app).forEach(function(b){b.addEventListener('click',async function(){var v=videos.find(function(x){return x.id===b.getAttribute('data-vid-rm')});if(!v)return;if(v.path){var rm=await supabaseClient.storage.from('kimbo-media').remove([v.path]);if(rm.error){toast('Não foi possível remover o ficheiro do Storage.');return}}videos=videos.filter(function(x){return x.id!==v.id});try{localStorage.setItem('kimbo.videos',JSON.stringify(videos))}catch(ignore){}await cloudPersist();renderGallery();renderAdmin();toast('Vídeo removido da Galeria.')})});
     $('#f-prices').addEventListener('submit',function(e){e.preventDefault();prices.forEach(function(p,i){var v=parseInt($('#pr'+i).value,10);if(!isNaN(v)&&v>=0)p.p=v});store.set('prices',prices);renderPrices();cloudPersist();toast('Preços guardados; a sincronizar com todos os dispositivos...')});
     $('#f-info').addEventListener('submit',function(e){e.preventDefault();info={tel:$('#i-tel').value.trim(),wa:$('#i-wa').value.trim(),ig:$('#i-ig').value.trim(),fb:$('#i-fb').value.trim()};store.set('info',info);renderContacts();cloudPersist();toast('Informações guardadas; a sincronizar com todos os dispositivos...')});
   }
@@ -1188,7 +1219,7 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
   function refreshImgs(){$$('img[data-src-img]').forEach(function(i){i.src=IMG[i.getAttribute('data-src-img')]});tiles.forEach(function(t){if(t.k)t.img=IMG[t.k]});renderGallery()}
   function swapSite(k,file){shrink(file).then(function(src){if(!src){toast('Não foi possível ler a fotografia. Use JPG ou PNG.');return}IMG[k]=src;imgs[k]=src;mem.imgs=imgs;saveImgs();refreshImgs();cloudPersist();renderAdmin();toast('Fotografia guardada; a sincronizar com todos os dispositivos...')})}
   function resetSite(k){IMG[k]=ORIG[k];delete imgs[k];mem.imgs=imgs;saveImgs();refreshImgs();cloudPersist();renderAdmin();toast('Fotografia original reposta e a sincronizar...')}
-  function swapExtra(id,file){shrink(file).then(function(src){if(!src){toast('Não foi possível ler a fotografia.');return}saveExtras(extras.map(function(x){return x.id===id?{id:x.id,src:src,t:x.t}:x}));renderGallery();renderAdmin();toast('Fotografia trocada.')})}
+  function swapExtra(id,file){shrink(file).then(function(src){if(!src){toast('Não foi possível ler a fotografia.');return}saveExtras(extras.map(function(x){return x.id===id?Object.assign({},x,{src:src}):x}));renderGallery();renderAdmin();toast('Fotografia trocada.')})}
 
   var texts=store.get('texts',{});
   var textFields=[];
@@ -1226,7 +1257,7 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
   var svp=store.get('svp',{});
   var svNames={piscina:'Piscina',bar:'Bar',salao:'Salão de festas'};
   Object.keys(svNames).forEach(function(k){if(!svp[k])svp[k]=[]});
-  function saveSvp(){mem.svp=svp;try{localStorage.setItem('kimbo.svp',JSON.stringify(svp))}catch(e){}cloudPersist();return true}
+  function saveSvp(){mem.svp=svp;try{localStorage.setItem('kimbo.svp',JSON.stringify(svp));localStorage.setItem('kimbo.videos',JSON.stringify(videos))}catch(e){}cloudPersist();return true}
 
   /* Conteúdo partilhado do KIMBO: Supabase Database + Storage + Realtime */
   var cloudChannel=null,cloudSaving=false,cloudAgain=false;
@@ -1245,7 +1276,7 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
     for(var k in imgs)ci[k]=await cloudImageUrl(imgs[k],'site');
     for(var i=0;i<extras.length;i++)ce.push(Object.assign({},extras[i],{src:await cloudImageUrl(extras[i].src,'gallery')}));
     for(var sk in svp){cs[sk]=[];for(var j=0;j<svp[sk].length;j++)cs[sk].push(Object.assign({},svp[sk][j],{src:await cloudImageUrl(svp[sk][j].src,'services/'+sk)}))}
-    return {prices:prices,info:info,texts:texts,imgs:ci,extras:ce,svp:cs};
+    return {prices:prices,info:info,texts:texts,imgs:ci,extras:ce,svp:cs,videos:videos};
   }
   async function cloudPersist(){
     if(!supabaseClient)return;
@@ -1256,10 +1287,10 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
       var result=await supabaseClient.from('site_content').upsert({id:'main',content:payload,updated_at:new Date().toISOString()},{onConflict:'id'});
       if(result.error)throw result.error;
       /* Trocar os dados locais pelas URLs permanentes do Storage. */
-      imgs=payload.imgs;extras=payload.extras;svp=payload.svp;
+      imgs=payload.imgs;extras=payload.extras;svp=payload.svp;videos=payload.videos||videos;
       for(var imageKey in imgs)if(ORIG[imageKey])IMG[imageKey]=imgs[imageKey];
       mem.imgs=imgs;mem.extras=extras;mem.svp=svp;
-      try{localStorage.setItem('kimbo.imgs',JSON.stringify(imgs));localStorage.setItem('kimbo.extras',JSON.stringify(extras));localStorage.setItem('kimbo.svp',JSON.stringify(svp))}catch(e){}
+      try{localStorage.setItem('kimbo.imgs',JSON.stringify(imgs));localStorage.setItem('kimbo.extras',JSON.stringify(extras));localStorage.setItem('kimbo.svp',JSON.stringify(svp));localStorage.setItem('kimbo.videos',JSON.stringify(videos))}catch(e){}
       refreshImgs();renderGallery();renderSvp();
     }catch(err){console.error('Falha ao sincronizar conteúdo KIMBO:',err);toast('Não foi possível sincronizar. Verifique a ligação e tente novamente.');}
     finally{cloudSaving=false;if(cloudAgain){cloudAgain=false;cloudPersist()}}
@@ -1272,9 +1303,10 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
     if(c.imgs){imgs=c.imgs;for(var k in imgs)if(ORIG[k])IMG[k]=imgs[k]}
     if(Array.isArray(c.extras))extras=c.extras;
     if(c.svp)svp=c.svp;
+    if(Array.isArray(c.videos))videos=c.videos;
     store.set('prices',prices);store.set('info',info);store.set('texts',texts);
     mem.imgs=imgs;mem.extras=extras;mem.svp=svp;
-    try{localStorage.setItem('kimbo.imgs',JSON.stringify(imgs));localStorage.setItem('kimbo.extras',JSON.stringify(extras));localStorage.setItem('kimbo.svp',JSON.stringify(svp))}catch(e){}
+    try{localStorage.setItem('kimbo.imgs',JSON.stringify(imgs));localStorage.setItem('kimbo.extras',JSON.stringify(extras));localStorage.setItem('kimbo.svp',JSON.stringify(svp));localStorage.setItem('kimbo.videos',JSON.stringify(videos))}catch(e){}
     refreshImgs();renderGallery();renderPrices();renderContacts();renderSvp();
     if(typeof textFields!=='undefined')textFields.forEach(function(f){if(texts[f.id])setText(f,texts[f.id]);else setText(f,f.def||'')});
     if(adminReady)renderAdmin();
@@ -1311,15 +1343,47 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
       });
     })});
     $$('[data-svrm]',app).forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-k'),id=b.getAttribute('data-svrm');svp[k]=svp[k].filter(function(x){return x.id!==id});saveSvp();renderSvp();renderAdmin();toast('Fotografia removida.')})});
-    $$('[data-svsw]',app).forEach(function(i){i.addEventListener('change',function(){if(!i.files[0])return;var k=i.getAttribute('data-k'),id=i.getAttribute('data-svsw');shrink(i.files[0],1000,0.75).then(function(src){if(!src){toast('Não foi possível ler a fotografia.');return}svp[k]=svp[k].map(function(x){return x.id===id?{id:x.id,src:src,t:x.t}:x});saveSvp();renderSvp();renderAdmin();toast('Fotografia trocada.')})})});
+    $$('[data-svsw]',app).forEach(function(i){i.addEventListener('change',function(){if(!i.files[0])return;var k=i.getAttribute('data-k'),id=i.getAttribute('data-svsw');shrink(i.files[0],1000,0.75).then(function(src){if(!src){toast('Não foi possível ler a fotografia.');return}svp[k]=svp[k].map(function(x){return x.id===id?Object.assign({},x,{src:src}):x});saveSvp();renderSvp();renderAdmin();toast('Fotografia trocada.')})})});
   }
-  /* Ampliar fotografias ao clicar */
+  /* Visualizador de fotografias: navegação, legenda, contador, deslize e zoom por toque */
+  var photoViewer=null;
+  function openPhotoViewer(clicked){
+    var figure=clicked.closest('figure');
+    var scope=clicked.closest('.gal-area')||clicked.closest('.gallery');
+    if(!scope)return;
+    var images=$$('figure img',scope).filter(function(im){return im.closest('figure')&&!im.closest('.video-card')});
+    if(!images.length)return;
+    var index=images.indexOf(clicked);if(index<0)return;
+    if(photoViewer&&photoViewer.el)photoViewer.el.remove();
+    var lb=document.createElement('div');lb.className='lb';lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label','Galeria de fotografias ampliadas');
+    lb.innerHTML='<div class="lb-zoom"><button class="lb-control" type="button" data-zoom-out aria-label="Reduzir zoom">−</button><button class="lb-control" type="button" data-zoom-in aria-label="Ampliar zoom">+</button></div><button class="lb-control lb-close" type="button" data-lb-close>Fechar ✕</button><button class="lb-control lb-prev" type="button" data-lb-prev aria-label="Fotografia anterior">‹</button><div class="lb-stage"><img alt="" draggable="false"></div><button class="lb-control lb-next" type="button" data-lb-next aria-label="Fotografia seguinte">›</button><div class="lb-info"><span class="lb-count"></span><span class="lb-caption"></span></div>';
+    document.body.appendChild(lb);
+    var image=$('img',lb),count=$('.lb-count',lb),caption=$('.lb-caption',lb),scale=1,panX=0,panY=0,startX=0,startY=0,touchLastX=0,touchLastY=0,pinchStart=0,pinchScale=1,lastTap=0;
+    photoViewer={el:lb,images:images,index:index};
+    function applyTransform(){image.style.transform='translate('+panX+'px,'+panY+'px) scale('+scale+')'}
+    function resetZoom(){scale=1;panX=0;panY=0;applyTransform()}
+    function setZoom(v){scale=Math.max(1,Math.min(4,v));if(scale===1){panX=0;panY=0}applyTransform()}
+    function moveZoom(dx,dy){var maxX=image.clientWidth*(scale-1)/2,maxY=image.clientHeight*(scale-1)/2;panX=Math.max(-maxX,Math.min(maxX,panX+dx));panY=Math.max(-maxY,Math.min(maxY,panY+dy));applyTransform()}
+    function show(n){index=(n+images.length)%images.length;photoViewer.index=index;var im=images[index],fig=im.closest('figure'),tag=fig&&$('.tag',fig);image.src=im.currentSrc||im.src;image.alt=im.alt||'';caption.textContent=tag?tag.textContent.trim():(im.alt||'');count.textContent=(index+1)+' / '+images.length;resetZoom();$('.lb-prev',lb).disabled=images.length<2;$('.lb-next',lb).disabled=images.length<2}
+    function close(){lb.remove();photoViewer=null;document.removeEventListener('keydown',keyHandler)}
+    function keyHandler(e){if(!document.body.contains(lb))return;if(e.key==='Escape'){e.preventDefault();close()}else if(e.key==='ArrowLeft'){e.preventDefault();show(index-1)}else if(e.key==='ArrowRight'){e.preventDefault();show(index+1)}}
+    lb.addEventListener('click',function(e){if(e.target===lb)e.stopPropagation()});
+    $('[data-lb-close]',lb).addEventListener('click',close);
+    $('[data-lb-prev]',lb).addEventListener('click',function(){show(index-1)});
+    $('[data-lb-next]',lb).addEventListener('click',function(){show(index+1)});
+    $('[data-zoom-in]',lb).addEventListener('click',function(){setZoom(scale+.5)});
+    $('[data-zoom-out]',lb).addEventListener('click',function(){setZoom(scale-.5)});
+    image.addEventListener('touchstart',function(e){if(e.touches.length===2){pinchStart=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);pinchScale=scale}else if(e.touches.length===1){startX=e.touches[0].clientX;startY=e.touches[0].clientY;touchLastX=startX;touchLastY=startY;var now=Date.now();if(now-lastTap<280){setZoom(scale===1?2:1)}lastTap=now}},{passive:true});
+    image.addEventListener('touchmove',function(e){if(e.touches.length===2&&pinchStart){e.preventDefault();var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);setZoom(pinchScale*d/pinchStart)}else if(e.touches.length===1&&scale>1.05){e.preventDefault();var tx=e.touches[0].clientX,ty=e.touches[0].clientY;moveZoom(tx-touchLastX,ty-touchLastY);touchLastX=tx;touchLastY=ty;}},{passive:false});
+    image.addEventListener('touchend',function(e){if(e.touches.length===0&&scale<=1.05&&startX){var dx=(e.changedTouches[0]?e.changedTouches[0].clientX: startX)-startX,dy=(e.changedTouches[0]?e.changedTouches[0].clientY:startY)-startY;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.2)show(index+(dx<0?1:-1));startX=0;startY=0;pinchStart=0}else if(e.touches.length<2)pinchStart=0},{passive:true});
+    image.addEventListener('wheel',function(e){e.preventDefault();setZoom(scale+(e.deltaY<0?.2:-.2))},{passive:false});
+    document.addEventListener('keydown',keyHandler);show(index);$('[data-lb-close]',lb).focus();
+  }
   document.addEventListener('click',function(e){
-    var fg=e.target.closest&&e.target.closest('.gallery figure');
-    if(fg){var im=$('img',fg);if(!im)return;var lb=document.createElement('div');lb.className='lb';lb.setAttribute('role','dialog');lb.setAttribute('aria-label','Fotografia ampliada');lb.innerHTML='<img alt=""><button class="btn btn-gold btn-sm" type="button">Fechar ✕</button>';$('img',lb).src=im.src;$('img',lb).alt=im.alt;document.body.appendChild(lb);return}
-    var o=e.target.closest&&e.target.closest('.lb');if(o)o.remove();
+    var im=e.target.closest&&e.target.closest('.gallery figure img');
+    if(im&&!e.target.closest('.video-card')){e.preventDefault();openPhotoViewer(im);return}
+    var lb=e.target.closest&&e.target.closest('.lb');if(lb&&e.target===lb){lb.remove();photoViewer=null}
   });
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){var o=$('.lb');if(o)o.remove()}});
 
   /* Registo de visita anónimo no Supabase */
   async function recordVisit(){
