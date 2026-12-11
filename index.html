@@ -211,6 +211,7 @@ section.block{padding-top:4.5rem;padding-bottom:4.5rem}
 .lb button{position:absolute;top:calc(1rem + env(safe-area-inset-top,0px));right:1rem}
 
 
+.blocked-date-list{display:grid;gap:.65rem;margin-top:1rem}.blocked-date-item{display:flex;justify-content:space-between;align-items:center;gap:.7rem;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;background:#fff}.blocked-date-item strong{color:var(--deep)}.blocked-date-item small{display:block;color:var(--muted)}.blocked-date-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem;align-items:end}.blocked-date-form button{min-height:48px}.res-note.blocked{color:#8A2A1A;background:#FCE8E4;border:1px solid #f1c9c1;border-radius:10px;padding:.65rem .85rem}
 .res-admin-list{display:grid;gap:.85rem;margin-top:1rem}.res-admin-card{border:1px solid var(--line);border-radius:14px;padding:1rem;background:#fff;display:grid;gap:.65rem;min-width:0}.res-admin-top{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;align-items:center}.res-admin-card h4{margin:0;color:var(--deep);font-size:1.08rem}.res-admin-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.35rem .9rem;font-size:.9rem}.res-admin-details span{overflow-wrap:anywhere}.res-admin-actions{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}.res-admin-actions select{width:auto;min-width:150px;padding:.5rem .7rem}.res-admin-empty{padding:1rem;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
 
 /* Formulários */
@@ -536,6 +537,7 @@ footer small{display:block;opacity:.75;margin-top:.3rem}
 
           <label for="r-data">Data pretendida
             <input id="r-data" type="date" required>
+            <small id="r-data-availability" class="res-note">A verificar as datas disponíveis...</small>
           </label>
 
           <label for="r-hora">Hora pretendida
@@ -1028,7 +1030,7 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
     var host=$('#adm-visitors-list');if(!host)return;
     if(!adminVisitorsCache.length){host.innerHTML='<p class="empty">Ainda não existem visitas registadas.</p>';return}
     host.innerHTML=adminVisitorsCache.map(function(v,i){
-      return '<article class="res-admin-card" data-visitor-id="'+attr(String(v.id))+'"><div class="res-admin-top"><h4>Visitante '+(adminVisitorsCache.length-i)+'</h4><span class="pill p">'+esc(visitorDate(v.visited_at))+'</span></div><div class="res-admin-actions"><button class="btn btn-line btn-sm" type="button" data-visitor-delete>Apagar visita</button></div></article>';
+      return '<article class="res-admin-card" data-visitor-id="'+attr(String(v.id))+'"><div class="res-admin-top"><h4>Visitante '+(adminVisitorsCache.length-i)+'</h4><span class="pill p">'+esc(visitorDate(v.created_at))+'</span></div><div class="res-admin-actions"><button class="btn btn-line btn-sm" type="button" data-visitor-delete>Apagar visita</button></div></article>';
     }).join('');
     $$('[data-visitor-delete]',host).forEach(function(b){b.addEventListener('click',async function(){
       var card=b.closest('[data-visitor-id]'),id=card.getAttribute('data-visitor-id');
@@ -1044,7 +1046,7 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
   async function loadAdminVisitors(){
     var host=$('#adm-visitors-list');if(!host||!supabaseClient||!adminReady)return;
     try{
-      var r=await supabaseClient.from('visitors').select('id,visited_at').order('visited_at',{ascending:false});
+      var r=await supabaseClient.from('visitors').select('id,created_at').order('created_at',{ascending:false});
       if(r.error)throw r.error;
       adminVisitorsCache=r.data||[];renderAdminVisitors();
       var count=$('#adm-visits-count');if(count)count.textContent=adminVisitorsCache.length;
@@ -1067,6 +1069,56 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
     finally{button.disabled=false;button.textContent='Apagar todas as visitas'}
   }
 
+  /* Calendário de disponibilidade: bloqueio geral para Piscina, Bar e Salão. */
+  var blockedDatesCache=[];
+  var blockedDatesLoaded=false;
+  var blockedDatesChannel=null;
+  function isDateBlocked(date){return blockedDatesCache.some(function(x){return x.blocked_date===date})}
+  function displayBlockedDate(date){var p=String(date||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:String(date||'')}
+  function updateReservationAvailability(){
+    var note=$('#r-data-availability');if(!note)return;
+    var today=new Date(),todayStr=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+    var future=blockedDatesCache.filter(function(x){return x.blocked_date>=todayStr});
+    if(!blockedDatesLoaded){note.textContent='A verificar as datas disponíveis...';note.classList.remove('blocked');return}
+    if(!future.length){note.textContent='Não existem datas bloqueadas neste momento.';note.classList.remove('blocked');return}
+    note.textContent='Datas indisponíveis para todos os serviços: '+future.map(function(x){return displayBlockedDate(x.blocked_date)}).join(', ')+'.';note.classList.add('blocked');
+  }
+  function renderAdminBlockedDates(){
+    var host=$('#adm-blocked-list');if(!host)return;
+    if(!blockedDatesCache.length){host.innerHTML='<p class="empty">Não existem datas bloqueadas. Todas as datas futuras estão disponíveis para pedidos de reserva.</p>';return}
+    host.innerHTML=blockedDatesCache.map(function(x){return '<div class="blocked-date-item"><div><strong>'+esc(displayBlockedDate(x.blocked_date))+'</strong><small>'+(x.reason?esc(x.reason):'Bloqueio geral: Piscina, Bar e Salão de festas')+'</small></div><button class="btn btn-line btn-sm" type="button" data-unblock-date="'+attr(x.blocked_date)+'">Desbloquear</button></div>'}).join('');
+    $$('[data-unblock-date]',host).forEach(function(b){b.addEventListener('click',async function(){
+      var date=b.getAttribute('data-unblock-date');if(!confirm('Pretende desbloquear '+displayBlockedDate(date)+'?'))return;
+      b.disabled=true;b.textContent='A desbloquear...';
+      try{var r=await supabaseClient.from('blocked_dates').delete().eq('blocked_date',date);if(r.error)throw r.error;await loadBlockedDates();toast('Data desbloqueada. Já pode receber reservas nos três serviços.')}
+      catch(e){console.error('Desbloquear data:',e);toast('Não foi possível desbloquear a data. Verifique as permissões da tabela blocked_dates.');b.disabled=false;b.textContent='Desbloquear'}
+    })});
+  }
+  async function loadBlockedDates(){
+    if(!supabaseClient)throw new Error('Supabase indisponível');
+    var r=await supabaseClient.from('blocked_dates').select('blocked_date,reason').order('blocked_date',{ascending:true});
+    if(r.error)throw r.error;
+    blockedDatesCache=r.data||[];blockedDatesLoaded=true;renderAdminBlockedDates();updateReservationAvailability();return blockedDatesCache;
+  }
+  function startBlockedDatesSync(){
+    if(!supabaseClient)return;
+    loadBlockedDates().catch(function(e){console.error('Carregar calendário de disponibilidade:',e);var n=$('#r-data-availability');if(n)n.textContent='Não foi possível consultar a disponibilidade. Tente novamente mais tarde.'});
+    if(!blockedDatesChannel){blockedDatesChannel=supabaseClient.channel('kimbo-blocked-dates-live').on('postgres_changes',{event:'*',schema:'public',table:'blocked_dates'},function(){loadBlockedDates().catch(function(e){console.error('Sincronizar datas bloqueadas:',e)})}).subscribe()}
+  }
+  function bindBlockedDateForm(){
+    var f=$('#f-block-date');if(!f)return;
+    f.addEventListener('submit',async function(e){
+      e.preventDefault();var date=$('#adm-block-date').value,reason=$('#adm-block-reason').value.trim(),b=$('#adm-block-save');
+      if(!date){toast('Escolha a data que pretende bloquear.');return}
+      var now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+      if(date<today){toast('Só pode bloquear hoje ou uma data futura.');return}
+      b.disabled=true;b.textContent='A bloquear...';
+      try{var r=await supabaseClient.from('blocked_dates').insert({blocked_date:date,reason:reason||null});if(r.error){if(r.error.code==='23505')throw new Error('Esta data já está bloqueada.');throw r.error}f.reset();await loadBlockedDates();toast('Data bloqueada para Piscina, Bar e Salão de festas.')}
+      catch(e){console.error('Bloquear data:',e);toast(e.message==='Esta data já está bloqueada.'?e.message:'Não foi possível bloquear a data. Confirme a ligação e as permissões administrativas.')}
+      finally{b.disabled=false;b.textContent='Bloquear data'}
+    });
+  }
+
   function renderAdmin(){
     $('#adm-gate').hidden=adminOpen&&adminReady;
     $('#adm-app').hidden=!(adminOpen&&adminReady);
@@ -1076,6 +1128,7 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
     h+='<div class="stats"><div class="stat"><small>Visitas</small><b id="adm-visits-count">—</b></div><div class="stat"><small>Reservas</small><b id="adm-res-count">—</b></div><div class="stat"><small>Serviços disponíveis</small><b>3</b></div></div>';
     h+='<div class="panel" style="margin-bottom:1.2rem"><div class="res-admin-top"><div><h3>Gestão de reservas</h3><p class="empty">Consulte os pedidos, actualize o estado ou contacte o cliente.</p></div><div class="res-admin-actions"><select id="adm-res-filter" aria-label="Filtrar reservas"><option value="todas">Todas as reservas</option><option value="pendente">Pendentes</option><option value="confirmada">Confirmadas</option><option value="cancelada">Canceladas</option></select><button class="btn btn-line btn-sm" id="adm-res-refresh" type="button">Actualizar lista</button><button class="btn btn-line btn-sm" id="adm-res-delete-all" type="button">Apagar todas as reservas</button></div></div><div id="adm-res-list" class="res-admin-list"><p class="empty">A carregar reservas...</p></div><p class="empty" style="margin-top:.7rem">A lista actualiza automaticamente a cada 20 segundos enquanto o painel estiver aberto.</p></div>';
     h+='<div class="panel" style="margin-bottom:1.2rem"><div class="res-admin-top"><div><h3>Gestão de visitas</h3><p class="empty">Os registos são anónimos: o site não guarda nomes nem contactos dos visitantes. Aqui pode consultar a data e hora e apagar registos.</p></div><div class="res-admin-actions"><button class="btn btn-line btn-sm" id="adm-visitors-refresh" type="button">Actualizar visitas</button><button class="btn btn-line btn-sm" id="adm-visitors-delete-all" type="button">Apagar todas as visitas</button></div></div><div id="adm-visitors-list" class="res-admin-list"><p class="empty">A carregar visitas...</p></div><p class="empty" style="margin-top:.7rem">A lista actualiza automaticamente a cada 20 segundos enquanto o painel estiver aberto.</p></div><div class="panel" style="margin-bottom:1.2rem"><h3>Privacidade</h3><p class="empty">Os dados de reservas e os registos de visitas ficam protegidos por permissões do Supabase. Só administradores autorizados podem consultar e apagar estes registos.</p></div>';
+    h+='<div class="panel" style="margin-bottom:1.2rem"><h3>Calendário de disponibilidade</h3><p class="empty" style="margin:.4rem 0 1rem">Bloqueie uma data para impedir reservas na Piscina, no Bar e no Salão de festas. O bloqueio é partilhado com todos os visitantes e dispositivos.</p><form class="blocked-date-form" id="f-block-date"><label for="adm-block-date">Data a bloquear<input id="adm-block-date" type="date" required></label><label for="adm-block-reason">Motivo (opcional)<input id="adm-block-reason" maxlength="160" placeholder="Ex.: Evento privado"></label><button class="btn btn-dark" id="adm-block-save" type="submit">Bloquear data</button></form><div id="adm-blocked-list" class="blocked-date-list"><p class="empty">A carregar datas bloqueadas...</p></div></div>';
     h+='<div class="grid2"><div class="panel"><h3>Gestão de preços</h3><form class="edit" id="f-prices">'+prices.map(function(p,i){return '<label for="pr'+i+'">'+esc(p.l)+'<input id="pr'+i+'" type="number" min="0" step="100" value="'+p.p+'"></label>'}).join('')+'<button class="btn btn-dark" type="submit" style="justify-content:center">Guardar preços</button></form></div>';
     h+='<div class="panel"><h3>Informações do website</h3><form class="edit" id="f-info"><label for="i-tel">Telefone<input id="i-tel" value="'+esc(info.tel)+'" placeholder="+244 ..."></label><label for="i-wa">WhatsApp<input id="i-wa" value="'+esc(info.wa)+'" placeholder="+244 ..."></label><label for="i-ig">Instagram<input id="i-ig" value="'+esc(info.ig)+'" placeholder="@kimbo"></label><label for="i-fb">Facebook<input id="i-fb" value="'+esc(info.fb)+'" placeholder="facebook.com/kimbo"></label><button class="btn btn-dark" type="submit" style="justify-content:center">Guardar informações</button></form></div></div>';
     h+=textPanel();
@@ -1087,6 +1140,8 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
     $('#adm-res-delete-all').addEventListener('click',function(){deleteAllAdminReservations(this)});
     $('#adm-visitors-refresh').addEventListener('click',loadAdminVisitors);
     $('#adm-visitors-delete-all').addEventListener('click',function(){deleteAllAdminVisitors(this)});
+    bindBlockedDateForm();
+    loadBlockedDates().catch(function(e){console.error('Carregar calendário no painel:',e);var host=$('#adm-blocked-list');if(host)host.innerHTML='<div class="msg err">Não foi possível carregar as datas bloqueadas. Verifique a política SELECT da tabela blocked_dates.</div>'});
     startAdminReservationsRefresh();
     loadAdminVisitors();
     $('#adm-logout').addEventListener('click',async function(){
@@ -1303,7 +1358,14 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
     var t=new Date();d.min=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
     if(resPre&&RES_SERV[resPre])$('#r-serv').value=resPre;
     resPre='';resT0=Date.now();$('#r-out').hidden=true;
+    loadBlockedDates().catch(function(e){console.error('Verificar disponibilidade:',e)});
   }
+  var dateInput=$('#r-data');
+  if(dateInput)dateInput.addEventListener('change',async function(){
+    var selected=dateInput.value;if(!selected)return;
+    try{await loadBlockedDates();if(isDateBlocked(selected)){dateInput.value='';var out=$('#r-out');out.className='msg err';out.textContent='Esta data está bloqueada pelo KIMBO. Escolha outra data disponível.';out.hidden=false;dateInput.focus()}else{$('#r-out').hidden=true}}
+    catch(e){console.error('Verificar data escolhida:',e)}
+  });
   var frRes=$('#f-res');
   if(frRes)frRes.addEventListener('submit',async function(e){
     e.preventDefault();if(resBusy)return;
@@ -1325,6 +1387,8 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
     resBusy=true;btn.disabled=true;btn.textContent='A enviar...';
     try{
       if(!supabaseClient)throw new Error('sem ligação');
+      await loadBlockedDates();
+      if(isDateBlocked(data)){say('Esta data está bloqueada pelo KIMBO. Escolha outra data disponível.',1);$('#r-data').value='';return}
       var row={};
       row[RES_COLS.name]=nome;
       row[RES_COLS.phone]=tel;
@@ -1377,7 +1441,7 @@ var ORIG=Object.assign({},IMG);try{var o=JSON.parse(localStorage.getItem("kimbo.
   function floatAll(){$$('[data-view=inicio] .hero h1,[data-view=inicio] .hero .sub,[data-view=inicio] .head .eyebrow,[data-view=inicio] .head h2,[data-view=inicio] .head .lead,[data-view=inicio] .card h3,[data-view=inicio] .card .body p').forEach(floaty)}
   function svcTab(k){['piscina','bar','salao'].forEach(function(s){var pn=$('[data-panel="'+s+'"]'),t=$('#tab-'+s);if(pn)pn.hidden=s!==k;if(t){t.setAttribute('aria-selected',s===k?'true':'false');t.tabIndex=s===k?0:-1}})}
   (function(){var ks=['piscina','bar','salao'];$$('.tabs [data-tab]').forEach(function(b){b.addEventListener('click',function(){svcTab(b.dataset.tab)});b.addEventListener('keydown',function(e){var i=ks.indexOf(b.dataset.tab),n=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:-1;if(n<0||n>2)return;e.preventDefault();svcTab(ks[n]);$('#tab-'+ks[n]).focus()})});svcTab('piscina')})();
-  initTexts();floatAll();renderSvp();renderPrices();renderContacts();route();startCloudSync();
+  initTexts();floatAll();renderSvp();renderPrices();renderContacts();route();startCloudSync();startBlockedDatesSync();
 })();
 </script>
 
